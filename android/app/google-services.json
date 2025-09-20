@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1057486632231",
+    "project_id": "luxview-87825",
+    "storage_bucket": "luxview-87825.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1057486632231:android:7f4626a9986111262f2502",
+        "android_client_info": {
+          "package_name": "com.bm.bill_management"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeMXeHZ2-v8hxj1u46WlDaOj8nDVGZWaQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
