@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Contact permissions -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    
     <application
-        android:label="bill_management"
+        android:label="bill"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

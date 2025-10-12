@@ -1,6 +1,6 @@
-# bill_management
+# bill
 
-A project to manage billing for customer
+A new Flutter project.
 
 ## Getting Started
 

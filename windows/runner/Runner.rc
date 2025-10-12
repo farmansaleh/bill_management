@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.bm" "\0"
-            VALUE "FileDescription", "bill_management" "\0"
+            VALUE "CompanyName", "com.example" "\0"
+            VALUE "FileDescription", "bill" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "bill_management" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 com.bm. All rights reserved." "\0"
-            VALUE "OriginalFilename", "bill_management.exe" "\0"
-            VALUE "ProductName", "bill_management" "\0"
+            VALUE "InternalName", "bill" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
+            VALUE "OriginalFilename", "bill.exe" "\0"
+            VALUE "ProductName", "bill" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
