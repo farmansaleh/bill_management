@@ -62,28 +62,7 @@ class InvoiceListScreen extends ConsumerWidget {
             ),
           ),
           
-          // Filter chips
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip('All', true),
-                  const SizedBox(width: AppDimensions.spacing8),
-                  _buildFilterChip('Draft', false),
-                  const SizedBox(width: AppDimensions.spacing8),
-                  _buildFilterChip('Sent', false),
-                  const SizedBox(width: AppDimensions.spacing8),
-                  _buildFilterChip('Paid', false),
-                  const SizedBox(width: AppDimensions.spacing8),
-                  _buildFilterChip('Overdue', false),
-                ],
-              ),
-            ),
-          ),
-          
-          const SizedBox(height: AppDimensions.spacing16),
+          const SizedBox(height: AppDimensions.spacing8),
           
           // Invoice list
           Expanded(
@@ -117,18 +96,6 @@ class InvoiceListScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-    );
-  }
-
-  Widget _buildFilterChip(String label, bool isSelected) {
-    return FilterChip(
-      label: Text(label),
-      selected: isSelected,
-      onSelected: (selected) {
-        // TODO: Implement filter functionality
-      },
-      selectedColor: AppColors.primaryContainer,
-      checkmarkColor: AppColors.primary,
     );
   }
 
@@ -264,7 +231,7 @@ class InvoiceListScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  _buildPaymentStatusChip(invoice.paymentStatusDisplayName),
+                  const Spacer(),
                 ],
               ),
               const SizedBox(height: AppDimensions.spacing12),
@@ -308,32 +275,38 @@ class InvoiceListScreen extends ConsumerWidget {
               const SizedBox(height: AppDimensions.spacing12),
               Row(
                 children: [
-                  _buildPaymentStatusChip(invoice.paymentStatusDisplayName),
                   const Spacer(),
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.visibility),
-                        onPressed: () {
-                          // TODO: Show invoice preview
-                        },
-                        iconSize: 20,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.edit),
-                        onPressed: () {
-                          // TODO: Edit invoice
-                        },
-                        iconSize: 20,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.more_vert),
-                        onPressed: () {
-                          // TODO: Show more options
-                        },
-                        iconSize: 20,
-                      ),
-                    ],
+                  IconButton(
+                    icon: const Icon(Icons.visibility, color: AppColors.primary),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => InvoiceDetailScreen(invoiceId: invoice.id),
+                        ),
+                      );
+                    },
+                    iconSize: 20,
+                    tooltip: 'View Invoice',
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: AppColors.primary),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => InvoiceFormScreen(invoice: invoice),
+                        ),
+                      );
+                    },
+                    iconSize: 20,
+                    tooltip: 'Edit Invoice',
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: AppColors.error),
+                    onPressed: () {
+                      _showDeleteConfirmation(context, invoice);
+                    },
+                    iconSize: 20,
+                    tooltip: 'Delete Invoice',
                   ),
                 ],
               ),
@@ -423,46 +396,49 @@ class InvoiceListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildPaymentStatusChip(String status) {
-    Color color;
-    switch (status.toLowerCase()) {
-      case 'pending':
-        color = AppColors.warning;
-        break;
-      case 'partial':
-        color = AppColors.info;
-        break;
-      case 'paid':
-        color = AppColors.success;
-        break;
-      case 'overdue':
-        color = AppColors.error;
-        break;
-      case 'cancelled':
-        color = AppColors.grey;
-        break;
-      case 'refunded':
-        color = AppColors.secondary;
-        break;
-      default:
-        color = AppColors.grey;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.padding8,
-        vertical: AppDimensions.padding4,
-      ),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radius12),
-      ),
-      child: Text(
-        status,
-        style: AppTextStyles.labelSmall.copyWith(
-          color: color,
-          fontWeight: FontWeight.w500,
+  void _showDeleteConfirmation(BuildContext context, Invoice invoice) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Invoice'),
+        content: Text(
+          'Are you sure you want to delete invoice ${invoice.formattedInvoiceNumber}? This action cannot be undone.',
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          Consumer(
+            builder: (context, ref, child) => TextButton(
+              onPressed: () async {
+                try {
+                  await ref.read(invoiceNotifierProvider.notifier).deleteInvoice(invoice.id);
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Invoice deleted successfully'),
+                        backgroundColor: AppColors.success,
+                      ),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    Navigator.of(context).pop();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Error deleting invoice: $e'),
+                        backgroundColor: AppColors.error,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text('Delete', style: TextStyle(color: AppColors.error)),
+            ),
+          ),
+        ],
       ),
     );
   }

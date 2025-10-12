@@ -64,51 +64,20 @@ class InvoiceService {
   }
 
 
-  // Get invoices by payment status
-  static List<Invoice> getInvoicesByPaymentStatus(PaymentStatus paymentStatus) {
-    return box.values.where((invoice) => invoice.paymentStatus == paymentStatus).toList();
-  }
-
   // Get invoices by customer
   static List<Invoice> getInvoicesByCustomer(String customerId) {
     return box.values.where((invoice) => invoice.customer.id == customerId).toList();
   }
 
-
-  // Get paid invoices
-  static List<Invoice> getPaidInvoices() {
-    return getInvoicesByPaymentStatus(PaymentStatus.paid);
-  }
-
-  // Get pending invoices
-  static List<Invoice> getPendingInvoices() {
-    return getInvoicesByPaymentStatus(PaymentStatus.pending);
-  }
-
-  // Get overdue invoices (simplified - no due date concept)
-  static List<Invoice> getOverdueInvoices() {
-    return []; // No overdue concept in simplified invoices
-  }
-
   // Get invoice statistics
   static Map<String, dynamic> getInvoiceStats() {
     final invoices = getAllInvoices();
-    final paidInvoices = getPaidInvoices();
-    final pendingInvoices = getPendingInvoices();
-    final overdueInvoices = getOverdueInvoices();
     
-    final totalRevenue = paidInvoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
-    final pendingAmount = pendingInvoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
-    final overdueAmount = overdueInvoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
+    final totalRevenue = invoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
     
     return {
       'totalInvoices': invoices.length,
-      'paidInvoices': paidInvoices.length,
-      'pendingInvoices': pendingInvoices.length,
-      'overdueInvoices': overdueInvoices.length,
       'totalRevenue': totalRevenue,
-      'pendingAmount': pendingAmount,
-      'overdueAmount': overdueAmount,
     };
   }
 

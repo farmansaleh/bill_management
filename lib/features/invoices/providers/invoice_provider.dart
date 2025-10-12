@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 import '../../../shared/models/invoice.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/models/invoice_item.dart';
+import '../../../shared/models/specification.dart';
 import '../../../shared/services/invoice_service.dart';
 
 /// Invoice list provider
@@ -31,24 +32,12 @@ final filteredInvoicesProvider = Provider<List<Invoice>>((ref) {
 final invoiceStatsProvider = Provider<Map<String, dynamic>>((ref) {
   final invoices = ref.watch(invoiceListProvider).value ?? [];
   
-  final paidInvoices = invoices.where((i) => i.paymentStatus == PaymentStatus.paid).length;
-  final pendingInvoices = invoices.where((i) => i.paymentStatus == PaymentStatus.pending).length;
-    final overdueInvoices = 0; // No due date concept in simplified invoices
-  
   final totalRevenue = invoices
-      .where((i) => i.paymentStatus == PaymentStatus.paid)
-      .fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
-  final pendingAmount = invoices
-      .where((i) => i.paymentStatus == PaymentStatus.pending)
       .fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
   
   return {
     'totalInvoices': invoices.length,
-    'paidInvoices': paidInvoices,
-    'pendingInvoices': pendingInvoices,
-    'overdueInvoices': overdueInvoices,
     'totalRevenue': totalRevenue,
-    'pendingAmount': pendingAmount,
   };
 });
 
@@ -72,7 +61,6 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
     required Customer customer,
     required List<InvoiceItem> items,
     required DateTime issueDate,
-    PaymentStatus paymentStatus = PaymentStatus.pending,
     double subtotal = 0.0,
     double taxRate = 0.0,
     double taxAmount = 0.0,
@@ -81,9 +69,7 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
     String? notes,
     String? terms,
     String? paymentTerms,
-    DateTime? paidDate,
-    String? paymentMethod,
-    String? reference,
+    List<Specification> specifications = const [],
   }) async {
     try {
       final invoice = Invoice(
@@ -92,7 +78,6 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
         customer: customer,
         items: items,
         issueDate: issueDate,
-        paymentStatus: paymentStatus,
         subtotal: subtotal,
         taxRate: taxRate,
         taxAmount: taxAmount,
@@ -101,9 +86,7 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
         notes: notes,
         terms: terms,
         paymentTerms: paymentTerms,
-        paidDate: paidDate,
-        paymentMethod: paymentMethod,
-        reference: reference,
+        specifications: specifications,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -129,24 +112,6 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
     try {
       await InvoiceService.deleteInvoice(id);
       await _loadInvoices();
-    } catch (e) {
-      state = AsyncValue.error(e, StackTrace.current);
-    }
-  }
-
-  Future<void> markAsPaid(String id, String paymentMethod) async {
-    try {
-      final invoice = InvoiceService.getInvoiceById(id);
-      if (invoice != null) {
-        final updatedInvoice = invoice.copyWith(
-          paymentStatus: PaymentStatus.paid,
-          paidDate: DateTime.now(),
-          paymentMethod: paymentMethod,
-          updatedAt: DateTime.now(),
-        );
-        await InvoiceService.updateInvoice(updatedInvoice);
-        await _loadInvoices();
-      }
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
     }

@@ -370,7 +370,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
                 backgroundColor: AppColors.primary,
                 radius: 24,
                 child: Text(
-                  displayInfo['name'][0].toUpperCase(),
+                  displayInfo['name'].isNotEmpty ? displayInfo['name'][0].toUpperCase() : '?',
                   style: AppTextStyles.titleMedium.copyWith(
                     color: AppColors.onPrimary,
                     fontWeight: FontWeight.bold,

@@ -30,10 +30,6 @@ mixin _$Invoice {
   List<InvoiceItem> get items => throw _privateConstructorUsedError;
   @HiveField(4)
   DateTime get issueDate => throw _privateConstructorUsedError;
-  @HiveField(5)
-  DateTime? get dueDate => throw _privateConstructorUsedError;
-  @HiveField(6)
-  PaymentStatus get paymentStatus => throw _privateConstructorUsedError;
   @HiveField(7)
   double get subtotal => throw _privateConstructorUsedError;
   @HiveField(8)
@@ -50,8 +46,6 @@ mixin _$Invoice {
   String? get terms => throw _privateConstructorUsedError;
   @HiveField(14)
   String? get paymentTerms => throw _privateConstructorUsedError;
-  @HiveField(15)
-  DateTime? get paidDate => throw _privateConstructorUsedError;
   @HiveField(16)
   String? get paymentMethod => throw _privateConstructorUsedError;
   @HiveField(17)
@@ -64,6 +58,8 @@ mixin _$Invoice {
   int get revision => throw _privateConstructorUsedError;
   @HiveField(21)
   String? get pdfPath => throw _privateConstructorUsedError;
+  @HiveField(22)
+  List<Specification> get specifications => throw _privateConstructorUsedError;
 
   /// Serializes this Invoice to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -85,8 +81,6 @@ abstract class $InvoiceCopyWith<$Res> {
       @HiveField(2) Customer customer,
       @HiveField(3) List<InvoiceItem> items,
       @HiveField(4) DateTime issueDate,
-      @HiveField(5) DateTime? dueDate,
-      @HiveField(6) PaymentStatus paymentStatus,
       @HiveField(7) double subtotal,
       @HiveField(8) double taxRate,
       @HiveField(9) double taxAmount,
@@ -95,13 +89,13 @@ abstract class $InvoiceCopyWith<$Res> {
       @HiveField(12) String? notes,
       @HiveField(13) String? terms,
       @HiveField(14) String? paymentTerms,
-      @HiveField(15) DateTime? paidDate,
       @HiveField(16) String? paymentMethod,
       @HiveField(17) String? reference,
       @HiveField(18) DateTime createdAt,
       @HiveField(19) DateTime updatedAt,
       @HiveField(20) int revision,
-      @HiveField(21) String? pdfPath});
+      @HiveField(21) String? pdfPath,
+      @HiveField(22) List<Specification> specifications});
 
   $CustomerCopyWith<$Res> get customer;
 }
@@ -126,8 +120,6 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
     Object? customer = null,
     Object? items = null,
     Object? issueDate = null,
-    Object? dueDate = freezed,
-    Object? paymentStatus = null,
     Object? subtotal = null,
     Object? taxRate = null,
     Object? taxAmount = null,
@@ -136,13 +128,13 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
     Object? notes = freezed,
     Object? terms = freezed,
     Object? paymentTerms = freezed,
-    Object? paidDate = freezed,
     Object? paymentMethod = freezed,
     Object? reference = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
     Object? revision = null,
     Object? pdfPath = freezed,
+    Object? specifications = null,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -165,14 +157,6 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
           ? _value.issueDate
           : issueDate // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      dueDate: freezed == dueDate
-          ? _value.dueDate
-          : dueDate // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      paymentStatus: null == paymentStatus
-          ? _value.paymentStatus
-          : paymentStatus // ignore: cast_nullable_to_non_nullable
-              as PaymentStatus,
       subtotal: null == subtotal
           ? _value.subtotal
           : subtotal // ignore: cast_nullable_to_non_nullable
@@ -205,10 +189,6 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
           ? _value.paymentTerms
           : paymentTerms // ignore: cast_nullable_to_non_nullable
               as String?,
-      paidDate: freezed == paidDate
-          ? _value.paidDate
-          : paidDate // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
       paymentMethod: freezed == paymentMethod
           ? _value.paymentMethod
           : paymentMethod // ignore: cast_nullable_to_non_nullable
@@ -233,6 +213,10 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
           ? _value.pdfPath
           : pdfPath // ignore: cast_nullable_to_non_nullable
               as String?,
+      specifications: null == specifications
+          ? _value.specifications
+          : specifications // ignore: cast_nullable_to_non_nullable
+              as List<Specification>,
     ) as $Val);
   }
 
@@ -260,8 +244,6 @@ abstract class _$$InvoiceImplCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
       @HiveField(2) Customer customer,
       @HiveField(3) List<InvoiceItem> items,
       @HiveField(4) DateTime issueDate,
-      @HiveField(5) DateTime? dueDate,
-      @HiveField(6) PaymentStatus paymentStatus,
       @HiveField(7) double subtotal,
       @HiveField(8) double taxRate,
       @HiveField(9) double taxAmount,
@@ -270,13 +252,13 @@ abstract class _$$InvoiceImplCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
       @HiveField(12) String? notes,
       @HiveField(13) String? terms,
       @HiveField(14) String? paymentTerms,
-      @HiveField(15) DateTime? paidDate,
       @HiveField(16) String? paymentMethod,
       @HiveField(17) String? reference,
       @HiveField(18) DateTime createdAt,
       @HiveField(19) DateTime updatedAt,
       @HiveField(20) int revision,
-      @HiveField(21) String? pdfPath});
+      @HiveField(21) String? pdfPath,
+      @HiveField(22) List<Specification> specifications});
 
   @override
   $CustomerCopyWith<$Res> get customer;
@@ -300,8 +282,6 @@ class __$$InvoiceImplCopyWithImpl<$Res>
     Object? customer = null,
     Object? items = null,
     Object? issueDate = null,
-    Object? dueDate = freezed,
-    Object? paymentStatus = null,
     Object? subtotal = null,
     Object? taxRate = null,
     Object? taxAmount = null,
@@ -310,13 +290,13 @@ class __$$InvoiceImplCopyWithImpl<$Res>
     Object? notes = freezed,
     Object? terms = freezed,
     Object? paymentTerms = freezed,
-    Object? paidDate = freezed,
     Object? paymentMethod = freezed,
     Object? reference = freezed,
     Object? createdAt = null,
     Object? updatedAt = null,
     Object? revision = null,
     Object? pdfPath = freezed,
+    Object? specifications = null,
   }) {
     return _then(_$InvoiceImpl(
       id: null == id
@@ -339,14 +319,6 @@ class __$$InvoiceImplCopyWithImpl<$Res>
           ? _value.issueDate
           : issueDate // ignore: cast_nullable_to_non_nullable
               as DateTime,
-      dueDate: freezed == dueDate
-          ? _value.dueDate
-          : dueDate // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
-      paymentStatus: null == paymentStatus
-          ? _value.paymentStatus
-          : paymentStatus // ignore: cast_nullable_to_non_nullable
-              as PaymentStatus,
       subtotal: null == subtotal
           ? _value.subtotal
           : subtotal // ignore: cast_nullable_to_non_nullable
@@ -379,10 +351,6 @@ class __$$InvoiceImplCopyWithImpl<$Res>
           ? _value.paymentTerms
           : paymentTerms // ignore: cast_nullable_to_non_nullable
               as String?,
-      paidDate: freezed == paidDate
-          ? _value.paidDate
-          : paidDate // ignore: cast_nullable_to_non_nullable
-              as DateTime?,
       paymentMethod: freezed == paymentMethod
           ? _value.paymentMethod
           : paymentMethod // ignore: cast_nullable_to_non_nullable
@@ -407,6 +375,10 @@ class __$$InvoiceImplCopyWithImpl<$Res>
           ? _value.pdfPath
           : pdfPath // ignore: cast_nullable_to_non_nullable
               as String?,
+      specifications: null == specifications
+          ? _value._specifications
+          : specifications // ignore: cast_nullable_to_non_nullable
+              as List<Specification>,
     ));
   }
 }
@@ -420,8 +392,6 @@ class _$InvoiceImpl implements _Invoice {
       @HiveField(2) required this.customer,
       @HiveField(3) required final List<InvoiceItem> items,
       @HiveField(4) required this.issueDate,
-      @HiveField(5) this.dueDate,
-      @HiveField(6) this.paymentStatus = PaymentStatus.pending,
       @HiveField(7) this.subtotal = 0.0,
       @HiveField(8) this.taxRate = 0.0,
       @HiveField(9) this.taxAmount = 0.0,
@@ -430,14 +400,15 @@ class _$InvoiceImpl implements _Invoice {
       @HiveField(12) this.notes,
       @HiveField(13) this.terms,
       @HiveField(14) this.paymentTerms,
-      @HiveField(15) this.paidDate,
       @HiveField(16) this.paymentMethod,
       @HiveField(17) this.reference,
       @HiveField(18) required this.createdAt,
       @HiveField(19) required this.updatedAt,
       @HiveField(20) this.revision = 0,
-      @HiveField(21) this.pdfPath})
-      : _items = items;
+      @HiveField(21) this.pdfPath,
+      @HiveField(22) final List<Specification> specifications = const []})
+      : _items = items,
+        _specifications = specifications;
 
   factory _$InvoiceImpl.fromJson(Map<String, dynamic> json) =>
       _$$InvoiceImplFromJson(json);
@@ -463,13 +434,6 @@ class _$InvoiceImpl implements _Invoice {
   @override
   @HiveField(4)
   final DateTime issueDate;
-  @override
-  @HiveField(5)
-  final DateTime? dueDate;
-  @override
-  @JsonKey()
-  @HiveField(6)
-  final PaymentStatus paymentStatus;
   @override
   @JsonKey()
   @HiveField(7)
@@ -500,9 +464,6 @@ class _$InvoiceImpl implements _Invoice {
   @HiveField(14)
   final String? paymentTerms;
   @override
-  @HiveField(15)
-  final DateTime? paidDate;
-  @override
   @HiveField(16)
   final String? paymentMethod;
   @override
@@ -521,10 +482,19 @@ class _$InvoiceImpl implements _Invoice {
   @override
   @HiveField(21)
   final String? pdfPath;
+  final List<Specification> _specifications;
+  @override
+  @JsonKey()
+  @HiveField(22)
+  List<Specification> get specifications {
+    if (_specifications is EqualUnmodifiableListView) return _specifications;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_specifications);
+  }
 
   @override
   String toString() {
-    return 'Invoice(id: $id, invoiceNumber: $invoiceNumber, customer: $customer, items: $items, issueDate: $issueDate, dueDate: $dueDate, paymentStatus: $paymentStatus, subtotal: $subtotal, taxRate: $taxRate, taxAmount: $taxAmount, discountAmount: $discountAmount, totalAmount: $totalAmount, notes: $notes, terms: $terms, paymentTerms: $paymentTerms, paidDate: $paidDate, paymentMethod: $paymentMethod, reference: $reference, createdAt: $createdAt, updatedAt: $updatedAt, revision: $revision, pdfPath: $pdfPath)';
+    return 'Invoice(id: $id, invoiceNumber: $invoiceNumber, customer: $customer, items: $items, issueDate: $issueDate, subtotal: $subtotal, taxRate: $taxRate, taxAmount: $taxAmount, discountAmount: $discountAmount, totalAmount: $totalAmount, notes: $notes, terms: $terms, paymentTerms: $paymentTerms, paymentMethod: $paymentMethod, reference: $reference, createdAt: $createdAt, updatedAt: $updatedAt, revision: $revision, pdfPath: $pdfPath, specifications: $specifications)';
   }
 
   @override
@@ -540,9 +510,6 @@ class _$InvoiceImpl implements _Invoice {
             const DeepCollectionEquality().equals(other._items, _items) &&
             (identical(other.issueDate, issueDate) ||
                 other.issueDate == issueDate) &&
-            (identical(other.dueDate, dueDate) || other.dueDate == dueDate) &&
-            (identical(other.paymentStatus, paymentStatus) ||
-                other.paymentStatus == paymentStatus) &&
             (identical(other.subtotal, subtotal) ||
                 other.subtotal == subtotal) &&
             (identical(other.taxRate, taxRate) || other.taxRate == taxRate) &&
@@ -556,8 +523,6 @@ class _$InvoiceImpl implements _Invoice {
             (identical(other.terms, terms) || other.terms == terms) &&
             (identical(other.paymentTerms, paymentTerms) ||
                 other.paymentTerms == paymentTerms) &&
-            (identical(other.paidDate, paidDate) ||
-                other.paidDate == paidDate) &&
             (identical(other.paymentMethod, paymentMethod) ||
                 other.paymentMethod == paymentMethod) &&
             (identical(other.reference, reference) ||
@@ -568,7 +533,9 @@ class _$InvoiceImpl implements _Invoice {
                 other.updatedAt == updatedAt) &&
             (identical(other.revision, revision) ||
                 other.revision == revision) &&
-            (identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath));
+            (identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath) &&
+            const DeepCollectionEquality()
+                .equals(other._specifications, _specifications));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -580,8 +547,6 @@ class _$InvoiceImpl implements _Invoice {
         customer,
         const DeepCollectionEquality().hash(_items),
         issueDate,
-        dueDate,
-        paymentStatus,
         subtotal,
         taxRate,
         taxAmount,
@@ -590,13 +555,13 @@ class _$InvoiceImpl implements _Invoice {
         notes,
         terms,
         paymentTerms,
-        paidDate,
         paymentMethod,
         reference,
         createdAt,
         updatedAt,
         revision,
-        pdfPath
+        pdfPath,
+        const DeepCollectionEquality().hash(_specifications)
       ]);
 
   /// Create a copy of Invoice
@@ -622,8 +587,6 @@ abstract class _Invoice implements Invoice {
       @HiveField(2) required final Customer customer,
       @HiveField(3) required final List<InvoiceItem> items,
       @HiveField(4) required final DateTime issueDate,
-      @HiveField(5) final DateTime? dueDate,
-      @HiveField(6) final PaymentStatus paymentStatus,
       @HiveField(7) final double subtotal,
       @HiveField(8) final double taxRate,
       @HiveField(9) final double taxAmount,
@@ -632,13 +595,13 @@ abstract class _Invoice implements Invoice {
       @HiveField(12) final String? notes,
       @HiveField(13) final String? terms,
       @HiveField(14) final String? paymentTerms,
-      @HiveField(15) final DateTime? paidDate,
       @HiveField(16) final String? paymentMethod,
       @HiveField(17) final String? reference,
       @HiveField(18) required final DateTime createdAt,
       @HiveField(19) required final DateTime updatedAt,
       @HiveField(20) final int revision,
-      @HiveField(21) final String? pdfPath}) = _$InvoiceImpl;
+      @HiveField(21) final String? pdfPath,
+      @HiveField(22) final List<Specification> specifications}) = _$InvoiceImpl;
 
   factory _Invoice.fromJson(Map<String, dynamic> json) = _$InvoiceImpl.fromJson;
 
@@ -657,12 +620,6 @@ abstract class _Invoice implements Invoice {
   @override
   @HiveField(4)
   DateTime get issueDate;
-  @override
-  @HiveField(5)
-  DateTime? get dueDate;
-  @override
-  @HiveField(6)
-  PaymentStatus get paymentStatus;
   @override
   @HiveField(7)
   double get subtotal;
@@ -688,9 +645,6 @@ abstract class _Invoice implements Invoice {
   @HiveField(14)
   String? get paymentTerms;
   @override
-  @HiveField(15)
-  DateTime? get paidDate;
-  @override
   @HiveField(16)
   String? get paymentMethod;
   @override
@@ -708,6 +662,9 @@ abstract class _Invoice implements Invoice {
   @override
   @HiveField(21)
   String? get pdfPath;
+  @override
+  @HiveField(22)
+  List<Specification> get specifications;
 
   /// Create a copy of Invoice
   /// with the given fields replaced by the non-null parameter values.

@@ -5,7 +5,7 @@ import '../../../shared/services/product_service.dart';
 
 /// Product list provider
 final productListProvider = FutureProvider<List<Product>>((ref) async {
-  return ProductService.getAllProducts();
+  return await ProductService.getAllProducts();
 });
 
 /// Product search provider
@@ -40,7 +40,7 @@ class ProductNotifier extends StateNotifier<AsyncValue<List<Product>>> {
 
   Future<void> _loadProducts() async {
     try {
-      final products = ProductService.getAllProducts();
+      final products = await ProductService.getAllProducts();
       state = AsyncValue.data(products);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);

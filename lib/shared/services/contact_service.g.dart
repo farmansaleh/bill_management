@@ -6,7 +6,7 @@ part of 'contact_service.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$contactServiceHash() => r'd7c60bbfa79df8bd2678f601239fa2b204d3d13a';
+String _$contactServiceHash() => r'94700f18e094195d493b1f1980df6c45f440d2fc';
 
 /// Service for managing mobile contacts integration
 ///

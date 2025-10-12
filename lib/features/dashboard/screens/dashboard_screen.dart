@@ -390,28 +390,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildInvoiceItemFromModel(BuildContext context, Invoice invoice) {
-    Color statusColor;
-    switch (invoice.paymentStatus) {
-      case PaymentStatus.paid:
-        statusColor = AppColors.success;
-        break;
-      case PaymentStatus.pending:
-        statusColor = AppColors.warning;
-        break;
-      case PaymentStatus.overdue:
-        statusColor = AppColors.error;
-        break;
-      case PaymentStatus.partial:
-        statusColor = AppColors.info;
-        break;
-      case PaymentStatus.cancelled:
-        statusColor = AppColors.grey;
-        break;
-      case PaymentStatus.refunded:
-        statusColor = AppColors.secondary;
-        break;
-    }
-
     return Padding(
       padding: const EdgeInsets.all(AppDimensions.padding16),
       child: Row(
@@ -462,21 +440,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: AppDimensions.spacing4),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.padding8,
-                  vertical: AppDimensions.padding4,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
-                ),
-                child: Text(
-                  invoice.paymentStatusDisplayName,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w500,
-                  ),
+              Text(
+                invoice.formattedIssueDate,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.greyDark,
                 ),
               ),
             ],

@@ -4,6 +4,7 @@ import '../models/product.dart';
 import '../models/invoice.dart';
 import '../models/invoice_item.dart';
 import '../models/company.dart';
+import '../models/specification.dart';
 import 'customer_service.dart';
 import 'product_service.dart';
 import 'invoice_service.dart';
@@ -29,12 +30,12 @@ class DatabaseService {
     Hive.registerAdapter(CustomerStatusAdapter());
     Hive.registerAdapter(ProductAdapter());
     Hive.registerAdapter(InvoiceAdapter());
-    Hive.registerAdapter(PaymentStatusAdapter());
     Hive.registerAdapter(InvoiceItemAdapter());
     Hive.registerAdapter(InvoiceItemStatusAdapter());
     Hive.registerAdapter(CompanyAdapter());
     Hive.registerAdapter(CompanyTypeAdapter());
     Hive.registerAdapter(CompanyStatusAdapter());
+    Hive.registerAdapter(SpecificationAdapter());
 
     // Open boxes
     _customersBox = await Hive.openBox<Customer>(_customersBoxName);

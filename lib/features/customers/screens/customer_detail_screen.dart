@@ -274,15 +274,8 @@ class CustomerDetailScreen extends ConsumerWidget {
 
   Widget _buildStatistics(Customer customer, List<Invoice> customerInvoices) {
     final totalInvoices = customerInvoices.length;
-    final paidInvoices = customerInvoices
-        .where((inv) => inv.paymentStatus == PaymentStatus.paid)
-        .length;
     final totalRevenue = customerInvoices.fold(
         0.0, (sum, invoice) => sum + invoice.totalAmount);
-    final paidRevenue = customerInvoices
-        .where((inv) => inv.paymentStatus == PaymentStatus.paid)
-        .fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
-    final pendingRevenue = totalRevenue - paidRevenue;
 
     return Card(
       elevation: AppDimensions.cardElevation,
@@ -314,32 +307,10 @@ class CustomerDetailScreen extends ConsumerWidget {
                 const SizedBox(width: AppDimensions.spacing12),
                 Expanded(
                   child: _buildStatCard(
-                    'Paid Invoices',
-                    paidInvoices.toString(),
-                    Icons.check_circle,
-                    AppColors.success,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppDimensions.spacing12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildStatCard(
                     'Total Revenue',
                     '₹${totalRevenue.toStringAsFixed(2)}',
                     Icons.attach_money,
-                    AppColors.primary,
-                  ),
-                ),
-                const SizedBox(width: AppDimensions.spacing12),
-                Expanded(
-                  child: _buildStatCard(
-                    'Pending Amount',
-                    '₹${pendingRevenue.toStringAsFixed(2)}',
-                    Icons.schedule,
-                    AppColors.warning,
+                    AppColors.success,
                   ),
                 ),
               ],
@@ -430,28 +401,6 @@ class CustomerDetailScreen extends ConsumerWidget {
   }
 
   Widget _buildInvoiceItem(BuildContext context, Invoice invoice, int index, int total) {
-    Color statusColor;
-    switch (invoice.paymentStatus) {
-      case PaymentStatus.paid:
-        statusColor = AppColors.success;
-        break;
-      case PaymentStatus.pending:
-        statusColor = AppColors.warning;
-        break;
-      case PaymentStatus.overdue:
-        statusColor = AppColors.error;
-        break;
-      case PaymentStatus.partial:
-        statusColor = AppColors.info;
-        break;
-      case PaymentStatus.cancelled:
-        statusColor = AppColors.grey;
-        break;
-      case PaymentStatus.refunded:
-        statusColor = AppColors.secondary;
-        break;
-    }
-
     return InkWell(
       onTap: () {
         Navigator.of(context).push(
@@ -500,34 +449,12 @@ class CustomerDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      invoice.formattedTotalAmount,
-                      style: AppTextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: AppDimensions.spacing4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.padding8,
-                        vertical: AppDimensions.padding4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(AppDimensions.radius8),
-                      ),
-                      child: Text(
-                        invoice.paymentStatusDisplayName,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: statusColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  invoice.formattedTotalAmount,
+                  style: AppTextStyles.titleSmall.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
                 ),
               ],
             ),

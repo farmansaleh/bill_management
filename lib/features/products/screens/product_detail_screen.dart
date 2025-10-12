@@ -407,28 +407,6 @@ class ProductDetailScreen extends ConsumerWidget {
 
   Widget _buildInvoiceItem(
       BuildContext context, Invoice invoice, String productId, int index, int total) {
-    Color statusColor;
-    switch (invoice.paymentStatus) {
-      case PaymentStatus.paid:
-        statusColor = AppColors.success;
-        break;
-      case PaymentStatus.pending:
-        statusColor = AppColors.warning;
-        break;
-      case PaymentStatus.overdue:
-        statusColor = AppColors.error;
-        break;
-      case PaymentStatus.partial:
-        statusColor = AppColors.info;
-        break;
-      case PaymentStatus.cancelled:
-        statusColor = AppColors.grey;
-        break;
-      case PaymentStatus.refunded:
-        statusColor = AppColors.secondary;
-        break;
-    }
-
     // Get the specific item for this product
     final productItem = invoice.items.firstWhere(
       (item) => item.product.id == productId,
@@ -489,35 +467,12 @@ class ProductDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '₹${productItem.totalAmount.toStringAsFixed(2)}',
-                      style: AppTextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: AppDimensions.spacing4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.padding8,
-                        vertical: AppDimensions.padding4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.1),
-                        borderRadius:
-                            BorderRadius.circular(AppDimensions.radius8),
-                      ),
-                      child: Text(
-                        invoice.paymentStatusDisplayName,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: statusColor,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+                Text(
+                  '₹${productItem.totalAmount.toStringAsFixed(2)}',
+                  style: AppTextStyles.titleSmall.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
                 ),
               ],
             ),

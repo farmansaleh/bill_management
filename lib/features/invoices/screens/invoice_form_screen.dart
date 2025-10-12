@@ -7,10 +7,12 @@ import '../../../shared/models/invoice.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/models/product.dart';
 import '../../../shared/models/invoice_item.dart';
+import '../../../shared/models/specification.dart';
 import '../providers/invoice_provider.dart';
 import '../../customers/providers/customer_provider.dart';
 import '../../products/providers/product_provider.dart';
 import '../../../shared/services/invoice_service.dart';
+import '../widgets/specification_input_widget.dart';
 
 class InvoiceFormScreen extends ConsumerStatefulWidget {
   final Invoice? invoice;
@@ -28,10 +30,12 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   final _addressController = TextEditingController();
   
   Customer? _selectedCustomer;
-  PaymentStatus _paymentStatus = PaymentStatus.pending;
   DateTime _issueDate = DateTime.now();
+  double _taxRate = 0.0;
+  double _discountAmount = 0.0;
   
   List<InvoiceItem> _items = [];
+  List<Specification> _specifications = [];
 
   @override
   void initState() {
@@ -40,9 +44,11 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       _invoiceNumberController.text = widget.invoice!.invoiceNumber;
       _notesController.text = widget.invoice!.notes ?? '';
       _selectedCustomer = widget.invoice!.customer;
-      _paymentStatus = widget.invoice!.paymentStatus;
       _issueDate = widget.invoice!.issueDate;
+      _taxRate = widget.invoice!.taxRate;
+      _discountAmount = widget.invoice!.discountAmount;
       _items = List.from(widget.invoice!.items);
+      _specifications = List.from(widget.invoice!.specifications);
     } else {
       // Generate invoice number for new invoices
       _invoiceNumberController.text = InvoiceService.generateInvoiceNumber();
@@ -86,19 +92,16 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
               _buildSectionTitle('Invoice Information'),
               const SizedBox(height: AppDimensions.spacing16),
               
-              _buildTextField(
-                controller: _invoiceNumberController,
-                label: 'Invoice Number *',
-                hint: 'Enter invoice number',
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Invoice number is required';
-                  }
-                  return null;
-                },
-              ),
-              
-              const SizedBox(height: AppDimensions.spacing16),
+              // Only show invoice number when editing existing invoice
+              if (widget.invoice != null) ...[
+                _buildTextField(
+                  controller: _invoiceNumberController,
+                  label: 'Invoice Number',
+                  hint: 'Auto-generated',
+                  enabled: false, // Read-only for existing invoices
+                ),
+                const SizedBox(height: AppDimensions.spacing16),
+              ],
               
               _buildCustomerSelector(),
               
@@ -128,7 +131,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                 const SizedBox(height: AppDimensions.spacing24),
               ],
               
-              _buildSectionTitle('Notes'),
+              _buildSectionTitle('Notes & Specifications'),
               const SizedBox(height: AppDimensions.spacing16),
               
               _buildTextField(
@@ -136,6 +139,25 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                 label: 'Notes',
                 hint: 'Enter any additional notes',
                 maxLines: 3,
+              ),
+              
+              const SizedBox(height: AppDimensions.spacing24),
+              
+              Text(
+                'Specifications',
+                style: AppTextStyles.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.spacing8),
+              
+              SpecificationInputWidget(
+                specifications: _specifications,
+                onSpecificationsChanged: (specs) {
+                  setState(() {
+                    _specifications = specs;
+                  });
+                },
               ),
               
               const SizedBox(height: AppDimensions.spacing32),
@@ -165,12 +187,14 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     TextInputType? keyboardType,
     int maxLines = 1,
     String? Function(String?)? validator,
+    bool enabled = true,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
       maxLines: maxLines,
       validator: validator,
+      enabled: enabled,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
@@ -226,136 +250,199 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     );
   }
 
-  Widget _buildItemsList() {
-    return Column(
-      children: [
-        // Header row
-        Container(
-          padding: const EdgeInsets.all(AppDimensions.padding12),
-          decoration: BoxDecoration(
-            color: AppColors.primaryContainer.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(AppDimensions.radius8),
-          ),
-          child: Row(
-            children: [
-              Expanded(flex: 2, child: Text('Product', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Qty', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Rate', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Total', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              const SizedBox(width: 40), // Space for delete button
-            ],
-          ),
-        ),
-        
-        const SizedBox(height: AppDimensions.spacing8),
-        
-        // Items rows
-        ..._items.asMap().entries.map((entry) {
-          int index = entry.key;
-          InvoiceItem item = entry.value;
-          return _buildItemRow(index, item);
-        }).toList(),
-        
-        // Add new item row
-        _buildAddItemRow(),
-      ],
-    );
-  }
-
-  Widget _buildItemRow(int index, InvoiceItem item) {
+  Widget _buildTaxDiscountSection() {
     return Container(
-      margin: const EdgeInsets.only(bottom: AppDimensions.spacing8),
-      padding: const EdgeInsets.all(AppDimensions.padding12),
+      padding: const EdgeInsets.all(AppDimensions.padding16),
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.outline),
         borderRadius: BorderRadius.circular(AppDimensions.radius8),
       ),
       child: Column(
         children: [
-          // Main row
           Row(
             children: [
               Expanded(
-                flex: 2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.product.name,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                child: TextField(
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Tax Rate (%)',
+                    hintText: '0.0',
+                    prefixIcon: const Icon(Icons.percent),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
                     ),
-                    if (item.width > 0 && item.height > 0)
-                      Text(
-                        '${item.width}" × ${item.height}"',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  'Qty: ${item.quantity.toStringAsFixed(0)}',
-                  style: AppTextStyles.bodyMedium,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  'Rate: ₹${item.unitPrice.toStringAsFixed(2)}',
-                  style: AppTextStyles.bodyMedium,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  '₹${item.totalAmount.toStringAsFixed(2)}',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.padding12,
+                      vertical: AppDimensions.padding12,
+                    ),
                   ),
+                  onChanged: (value) {
+                    setState(() {
+                      _taxRate = double.tryParse(value) ?? 0.0;
+                      _calculateTotals();
+                    });
+                  },
+                  controller: TextEditingController(text: _taxRate.toString())
+                    ..selection = TextSelection.fromPosition(
+                      TextPosition(offset: _taxRate.toString().length),
+                    ),
                 ),
               ),
-              IconButton(
-                onPressed: () => _deleteItem(index),
-                icon: const Icon(Icons.delete, color: AppColors.error, size: 20),
+              const SizedBox(width: AppDimensions.spacing12),
+              Expanded(
+                child: TextField(
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Discount (₹)',
+                    hintText: '0.00',
+                    prefixIcon: const Icon(Icons.discount),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.padding12,
+                      vertical: AppDimensions.padding12,
+                    ),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _discountAmount = double.tryParse(value) ?? 0.0;
+                      _calculateTotals();
+                    });
+                  },
+                  controller: TextEditingController(text: _discountAmount.toStringAsFixed(2))
+                    ..selection = TextSelection.fromPosition(
+                      TextPosition(offset: _discountAmount.toStringAsFixed(2).length),
+                    ),
+                ),
               ),
             ],
           ),
-          
-          // Details row
-          if (item.area > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: AppDimensions.spacing4),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      'Area: ${item.area.toStringAsFixed(2)} sq ft',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.spacing4),
-                  Flexible(
-                    flex: 3,
-                    child: Text(
-                      'Calc: ${item.area.toStringAsFixed(2)} × ${item.quantity.toStringAsFixed(0)} × ₹${item.unitPrice.toStringAsFixed(2)}',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
+    );
+  }
+
+  Widget _buildItemsList() {
+    return Column(
+      children: [
+        // Items table with horizontal scroll
+        if (_items.isNotEmpty)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                borderRadius: BorderRadius.circular(AppDimensions.radius8),
+              ),
+              child: DataTable(
+                headingRowColor: WidgetStateProperty.all(
+                  AppColors.primary.withOpacity(0.1),
+                ),
+                columnSpacing: 20,
+                dataRowMinHeight: 48,
+                dataRowMaxHeight: 60,
+                columns: [
+                  DataColumn(
+                    label: Text('Product', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Width', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Height', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Sq.Ft', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Qty', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Rate', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Total', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                  DataColumn(
+                    label: Text('Action', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                  ),
+                ],
+                rows: _items.asMap().entries.map((entry) {
+                  int index = entry.key;
+                  InvoiceItem item = entry.value;
+                  return DataRow(
+                    cells: [
+                      DataCell(
+                        SizedBox(
+                          width: 120,
+                          child: Text(
+                            item.product.name,
+                            style: AppTextStyles.bodyMedium,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          item.width > 0 ? '${item.width.toStringAsFixed(0)}"' : '-',
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          item.height > 0 ? '${item.height.toStringAsFixed(0)}"' : '-',
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          item.area > 0 ? item.area.toStringAsFixed(2) : '-',
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          item.quantity.toStringAsFixed(0),
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          '₹${item.unitPrice.toStringAsFixed(2)}',
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ),
+                      DataCell(
+                        Text(
+                          '₹${item.totalAmount.toStringAsFixed(2)}',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      DataCell(
+                        IconButton(
+                          onPressed: () => _deleteItem(index),
+                          icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                          iconSize: 20,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        
+        const SizedBox(height: AppDimensions.spacing12),
+        
+        // Add new item form (simple vertical layout)
+        _buildAddItemRow(),
+      ],
     );
   }
 
@@ -366,15 +453,10 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   }
 
   Widget _buildTotalsSummary() {
-    double subtotal = 0.0;
+    double totalAmount = 0.0;
     for (final item in _items) {
-      subtotal += item.totalAmount;
+      totalAmount += item.totalAmount;
     }
-    
-    final taxRate = 0.0;
-    final taxAmount = subtotal * taxRate;
-    final discountAmount = 0.0;
-    final totalAmount = subtotal + taxAmount - discountAmount;
     
     return Container(
       padding: const EdgeInsets.all(AppDimensions.padding16),
@@ -383,15 +465,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.radius8),
         border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
-      child: Column(
-        children: [
-          _buildTotalRow('Subtotal', subtotal),
-          _buildTotalRow('Tax (0%)', taxAmount),
-          _buildTotalRow('Discount', -discountAmount),
-          const Divider(),
-          _buildTotalRow('Total', totalAmount, isTotal: true),
-        ],
-      ),
+      child: _buildTotalRow('Total Amount', totalAmount, isTotal: true),
     );
   }
 
@@ -408,7 +482,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                 : AppTextStyles.bodyMedium,
           ),
           Text(
-            '\$${amount.toStringAsFixed(2)}',
+            '₹${amount.toStringAsFixed(2)}',
             style: isTotal 
                 ? AppTextStyles.titleLarge.copyWith(
                     fontWeight: FontWeight.bold,
@@ -514,18 +588,9 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   }
 
   void _calculateTotals() {
-    double subtotal = 0.0;
-    for (final item in _items) {
-      subtotal += item.totalAmount;
-    }
-    
-    final taxRate = 0.0;
-    final taxAmount = subtotal * taxRate;
-    final discountAmount = 0.0;
-    final totalAmount = subtotal + taxAmount - discountAmount;
-    
+    // Force rebuild to update totals display
     setState(() {
-      // Update totals if needed
+      // Totals are calculated in _buildTotalsSummary
     });
   }
 
@@ -552,16 +617,11 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       }
       
       try {
-        // Calculate totals
-        double subtotal = 0.0;
+        // Calculate total
+        double totalAmount = 0.0;
         for (final item in _items) {
-          subtotal += item.totalAmount;
+          totalAmount += item.totalAmount;
         }
-        
-        final taxRate = 0.0;
-        final taxAmount = subtotal * taxRate;
-        final discountAmount = 0.0;
-        final totalAmount = subtotal + taxAmount - discountAmount;
         
         if (widget.invoice == null) {
           // Create new invoice
@@ -570,13 +630,13 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             customer: _selectedCustomer!,
             items: _items,
             issueDate: _issueDate,
-            paymentStatus: _paymentStatus,
-            subtotal: subtotal,
-            taxRate: taxRate,
-            taxAmount: taxAmount,
-            discountAmount: discountAmount,
+            subtotal: totalAmount,
+            taxRate: 0.0,
+            taxAmount: 0.0,
+            discountAmount: 0.0,
             totalAmount: totalAmount,
             notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+            specifications: _specifications,
           );
         } else {
           // Update existing invoice
@@ -585,13 +645,13 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             customer: _selectedCustomer!,
             items: _items,
             issueDate: _issueDate,
-            paymentStatus: _paymentStatus,
-            subtotal: subtotal,
-            taxRate: taxRate,
-            taxAmount: taxAmount,
-            discountAmount: discountAmount,
+            subtotal: totalAmount,
+            taxRate: 0.0,
+            taxAmount: 0.0,
+            discountAmount: 0.0,
             totalAmount: totalAmount,
             notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+            specifications: _specifications,
             updatedAt: DateTime.now(),
           );
           await ref.read(invoiceNotifierProvider.notifier).updateInvoice(updatedInvoice);
@@ -787,149 +847,212 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
     final productsAsync = ref.watch(productListProvider);
     
     return Container(
-      margin: const EdgeInsets.only(bottom: AppDimensions.spacing8),
-      padding: const EdgeInsets.all(AppDimensions.padding12),
+      padding: const EdgeInsets.all(AppDimensions.padding16),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.primary.withOpacity(0.3), style: BorderStyle.solid),
+        border: Border.all(color: AppColors.primary.withOpacity(0.5)),
         borderRadius: BorderRadius.circular(AppDimensions.radius8),
+        color: AppColors.primary.withOpacity(0.05),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Product Selection
-          LayoutBuilder(
-            builder: (context, constraints) {
-              return Column(
-                children: [
-                  // Product Dropdown (full width on small screens)
-                  DropdownButtonFormField<Product?>(
-                    value: _selectedProduct,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Product',
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    ),
-                    items: productsAsync.when(
-                      data: (products) => [
-                        const DropdownMenuItem<Product?>(
-                          value: null,
-                          child: Text('Select Product'),
-                        ),
-                        ...products.map((product) => DropdownMenuItem<Product?>(
-                          value: product,
-                          child: Text(product.name, overflow: TextOverflow.ellipsis),
-                        )),
-                      ],
-                      loading: () => [const DropdownMenuItem<Product?>(
-                        value: null,
-                        child: Text('Loading...'),
-                      )],
-                      error: (_, __) => [const DropdownMenuItem<Product?>(
-                        value: null,
-                        child: Text('Error loading products'),
-                      )],
-                    ),
-                    onChanged: (Product? product) {
-                      setState(() {
-                        _selectedProduct = product;
-                      });
-                    },
-                  ),
-                  const SizedBox(height: AppDimensions.spacing8),
-                  // Width and Height in a row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _widthController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Width (in)',
-                            border: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppDimensions.spacing8),
-                      Expanded(
-                        child: TextField(
-                          controller: _heightController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Height (in)',
-                            border: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
+          // Header
+          Row(
+            children: [
+              const Icon(Icons.add_circle_outline, color: AppColors.primary, size: 24),
+              const SizedBox(width: AppDimensions.spacing8),
+              Text(
+                'Add New Item',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimensions.spacing16),
+          
+          // Product dropdown
+          DropdownButtonFormField<Product?>(
+            value: _selectedProduct,
+            decoration: InputDecoration(
+              labelText: 'Product *',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radius8),
+              ),
+              filled: true,
+              fillColor: Colors.white,
+            ),
+            items: productsAsync.when(
+              data: (products) => [
+                const DropdownMenuItem<Product?>(
+                  value: null,
+                  child: Text('Select Product'),
+                ),
+                ...products.map((product) => DropdownMenuItem<Product?>(
+                  value: product,
+                  child: Text(product.name),
+                )),
+              ],
+              loading: () => [const DropdownMenuItem<Product?>(
+                value: null,
+                child: Text('Loading...'),
+              )],
+              error: (_, __) => [const DropdownMenuItem<Product?>(
+                value: null,
+                child: Text('Error loading products'),
+              )],
+            ),
+            onChanged: (Product? product) {
+              setState(() {
+                _selectedProduct = product;
+              });
             },
           ),
+          const SizedBox(height: AppDimensions.spacing12),
           
-          const SizedBox(height: AppDimensions.spacing8),
-          
-          // Quantity, Rate, and Amount
+          // Width and Height
           Row(
             children: [
               Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _qtyController,
+                child: TextFormField(
+                  controller: _widthController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Qty',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppDimensions.spacing4),
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  controller: _rateController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Rate',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppDimensions.spacing4),
-              Expanded(
-                flex: 3,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    _calculateAmount(),
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
+                  decoration: InputDecoration(
+                    labelText: 'Width (inches)',
+                    hintText: '0',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
                     ),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
+                  onChanged: (_) => setState(() {}),
                 ),
               ),
-              IconButton(
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                onPressed: _addItem,
-                icon: const Icon(Icons.add_circle, color: AppColors.primary, size: 28),
+              const SizedBox(width: AppDimensions.spacing12),
+              Expanded(
+                child: TextFormField(
+                  controller: _heightController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Height (inches)',
+                    hintText: '0',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
             ],
+          ),
+          const SizedBox(height: AppDimensions.spacing12),
+          
+          // Sq.Ft (calculated) - Read only
+          TextFormField(
+            enabled: false,
+            decoration: InputDecoration(
+              labelText: 'Square Feet (calculated)',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radius8),
+              ),
+              filled: true,
+              fillColor: Colors.grey[100],
+            ),
+            controller: TextEditingController(text: _calculateSqFt()),
+          ),
+          const SizedBox(height: AppDimensions.spacing12),
+          
+          // Quantity and Rate
+          Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _qtyController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Quantity *',
+                    hintText: '0',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: AppDimensions.spacing12),
+              Expanded(
+                child: TextFormField(
+                  controller: _rateController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Rate *',
+                    hintText: '0.00',
+                    prefixText: '₹',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimensions.spacing12),
+          
+          // Total (calculated) - Read only
+          TextFormField(
+            enabled: false,
+            decoration: InputDecoration(
+              labelText: 'Total Amount',
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppDimensions.radius8),
+              ),
+              filled: true,
+              fillColor: AppColors.primary.withOpacity(0.1),
+            ),
+            controller: TextEditingController(text: _calculateAmount()),
+            style: AppTextStyles.titleMedium.copyWith(
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spacing16),
+          
+          // Add button
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton.icon(
+              onPressed: _addItem,
+              icon: const Icon(Icons.add, size: 24),
+              label: const Text('Add Item', style: TextStyle(fontSize: 16)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.onPrimary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
+  }
+  
+  String _calculateSqFt() {
+    final width = double.tryParse(_widthController.text) ?? 0.0;
+    final height = double.tryParse(_heightController.text) ?? 0.0;
+    final sqft = (width * height) / 144;
+    return sqft > 0 ? sqft.toStringAsFixed(2) : '0.00';
   }
 
   String _calculateAmount() {

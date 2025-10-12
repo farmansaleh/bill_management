@@ -5,12 +5,16 @@ import 'core/theme/app_theme.dart';
 import 'features/splash/screens/splash_screen.dart';
 import 'features/navigation/screens/main_navigation_screen.dart';
 import 'shared/services/database_service.dart';
+import 'shared/services/company_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
   // Initialize database
   await DatabaseService.initialize();
+  
+  // Initialize company service
+  await CompanyService.initialize();
   
   runApp(const ProviderScope(child: LuxViewApp()));
 }

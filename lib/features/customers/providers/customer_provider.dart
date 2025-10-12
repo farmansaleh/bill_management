@@ -5,7 +5,7 @@ import '../../../shared/services/customer_service.dart';
 
 /// Customer list provider
 final customerListProvider = FutureProvider<List<Customer>>((ref) async {
-  return CustomerService.getAllCustomers();
+  return await CustomerService.getAllCustomers();
 });
 
 /// Customer search provider
@@ -47,7 +47,7 @@ class CustomerNotifier extends StateNotifier<AsyncValue<List<Customer>>> {
 
   Future<void> _loadCustomers() async {
     try {
-      final customers = CustomerService.getAllCustomers();
+      final customers = await CustomerService.getAllCustomers();
       state = AsyncValue.data(customers);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);

@@ -7,8 +7,10 @@ import '../../../shared/models/invoice.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/services/pdf_service.dart';
 import '../../../shared/models/company.dart';
-import '../../../shared/services/database_service.dart';
+import '../../../shared/services/company_service.dart';
 import '../providers/invoice_provider.dart';
+import 'invoice_preview_screen.dart';
+import 'invoice_form_screen.dart';
 import 'package:intl/intl.dart';
 
 /// Invoice detail screen showing complete invoice information
@@ -70,6 +72,11 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             foregroundColor: AppColors.onPrimary,
             actions: [
               IconButton(
+                icon: const Icon(Icons.preview),
+                onPressed: () => _previewInvoice(context, invoice),
+                tooltip: 'Preview PDF',
+              ),
+              IconButton(
                 icon: const Icon(Icons.edit),
                 onPressed: () => _editInvoice(context, invoice),
                 tooltip: 'Edit Invoice',
@@ -77,6 +84,16 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               PopupMenuButton<String>(
                 onSelected: (value) => _handleMenuAction(context, value, invoice),
                 itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 'preview',
+                    child: Row(
+                      children: [
+                        Icon(Icons.preview, color: AppColors.primary),
+                        SizedBox(width: AppDimensions.spacing8),
+                        Text('Preview PDF'),
+                      ],
+                    ),
+                  ),
                   const PopupMenuItem(
                     value: 'print',
                     child: Row(
@@ -140,8 +157,6 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildStatusCard(invoice),
-                      const SizedBox(height: AppDimensions.spacing16),
                       _buildInvoiceInfo(invoice),
                       const SizedBox(height: AppDimensions.spacing16),
                       _buildCustomerInfo(invoice),
@@ -158,75 +173,6 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 ),
         );
       },
-    );
-  }
-
-  Widget _buildStatusCard(Invoice invoice) {
-    Color statusColor;
-    IconData statusIcon;
-
-    switch (invoice.paymentStatus) {
-      case PaymentStatus.paid:
-        statusColor = AppColors.success;
-        statusIcon = Icons.check_circle;
-        break;
-      case PaymentStatus.pending:
-        statusColor = AppColors.warning;
-        statusIcon = Icons.schedule;
-        break;
-      case PaymentStatus.overdue:
-        statusColor = AppColors.error;
-        statusIcon = Icons.warning;
-        break;
-      case PaymentStatus.partial:
-        statusColor = AppColors.info;
-        statusIcon = Icons.hourglass_bottom;
-        break;
-      case PaymentStatus.cancelled:
-        statusColor = AppColors.grey;
-        statusIcon = Icons.cancel;
-        break;
-      case PaymentStatus.refunded:
-        statusColor = AppColors.secondary;
-        statusIcon = Icons.restore;
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(AppDimensions.padding16),
-      decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radius12),
-        border: Border.all(color: statusColor.withOpacity(0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(statusIcon, color: statusColor, size: 32),
-          const SizedBox(width: AppDimensions.spacing12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Payment Status',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: AppDimensions.spacing4),
-                Text(
-                  invoice.paymentStatusDisplayName,
-                  style: AppTextStyles.titleLarge.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -251,19 +197,6 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             _buildInfoRow('Invoice Number', invoice.formattedInvoiceNumber),
             const SizedBox(height: AppDimensions.spacing12),
             _buildInfoRow('Issue Date', invoice.formattedIssueDate),
-            const SizedBox(height: AppDimensions.spacing12),
-            _buildInfoRow('Due Date', invoice.formattedDueDate),
-            if (invoice.paidDate != null) ...[
-              const SizedBox(height: AppDimensions.spacing12),
-              _buildInfoRow(
-                'Paid Date',
-                DateFormat('dd/MM/yyyy').format(invoice.paidDate!),
-              ),
-            ],
-            if (invoice.paymentMethod != null) ...[
-              const SizedBox(height: AppDimensions.spacing12),
-              _buildInfoRow('Payment Method', invoice.paymentMethod!),
-            ],
           ],
         ),
       ),
@@ -377,67 +310,104 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
               ],
             ),
             const SizedBox(height: AppDimensions.spacing16),
-            ...invoice.items.asMap().entries.map((entry) => _buildItemRow(entry.value, entry.key, invoice.items.length)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildItemRow(item, int index, int total) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.padding12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.product.name,
-                      style: AppTextStyles.titleSmall.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+            // Horizontal scrollable table
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Container(
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                ),
+                child: DataTable(
+                  headingRowColor: WidgetStateProperty.all(
+                    AppColors.primary.withOpacity(0.1),
+                  ),
+                  columnSpacing: 20,
+                  dataRowMinHeight: 48,
+                  dataRowMaxHeight: 60,
+                  columns: [
+                    DataColumn(
+                      label: Text('Product', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
                     ),
-                    const SizedBox(height: AppDimensions.spacing4),
-                    if (item.width > 0 && item.height > 0)
-                      Text(
-                        'Size: ${item.width}" × ${item.height}"',
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                      ),
+                    DataColumn(
+                      label: Text('Width', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                    ),
+                    DataColumn(
+                      label: Text('Height', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                    ),
+                    DataColumn(
+                      label: Text('Sq.Ft', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                    ),
+                    DataColumn(
+                      label: Text('Qty', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                    ),
+                    DataColumn(
+                      label: Text('Rate', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                    ),
+                    DataColumn(
+                      label: Text('Total', style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.bold)),
+                    ),
                   ],
+                  rows: invoice.items.map((item) {
+                    return DataRow(
+                      cells: [
+                        DataCell(
+                          SizedBox(
+                            width: 120,
+                            child: Text(
+                              item.product.name,
+                              style: AppTextStyles.bodyMedium,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            item.width > 0 ? '${item.width.toStringAsFixed(0)}"' : '-',
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            item.height > 0 ? '${item.height.toStringAsFixed(0)}"' : '-',
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            item.area > 0 ? item.area.toStringAsFixed(2) : '-',
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            item.quantity.toStringAsFixed(0),
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            '₹${item.unitPrice.toStringAsFixed(2)}',
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ),
+                        DataCell(
+                          Text(
+                            '₹${item.totalAmount.toStringAsFixed(2)}',
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${item.quantity} × ₹${item.unitPrice.toStringAsFixed(2)}',
-                    style: AppTextStyles.bodyMedium,
-                  ),
-                  const SizedBox(height: AppDimensions.spacing4),
-                  Text(
-                    '₹${item.totalAmount.toStringAsFixed(2)}',
-                    style: AppTextStyles.titleSmall.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          if (index < total - 1) ...[
-            const SizedBox(height: AppDimensions.spacing12),
-            const Divider(),
+            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -603,14 +573,19 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
   }
 
   void _editInvoice(BuildContext context, Invoice invoice) {
-    // TODO: Navigate to invoice edit screen
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Edit feature coming soon')),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => InvoiceFormScreen(invoice: invoice),
+      ),
     );
   }
 
   void _handleMenuAction(BuildContext context, String action, Invoice invoice) {
     switch (action) {
+      case 'preview':
+        _previewInvoice(context, invoice);
+        break;
       case 'print':
         _printInvoice(invoice);
         break;
@@ -626,6 +601,14 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
     }
   }
 
+  void _previewInvoice(BuildContext context, Invoice invoice) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => InvoicePreviewScreen(invoice: invoice),
+      ),
+    );
+  }
+
   Future<void> _downloadPDF(Invoice invoice) async {
     setState(() {
       _isGeneratingPDF = true;
@@ -633,20 +616,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
 
     try {
       // Get company info
-      final companyBox = DatabaseService.companyBox;
-      final Company company;
-      
-      if (companyBox.isEmpty) {
-        // Create default company
-        company = Company(
-          id: 'default',
-          name: 'LuxView Aluminum Fabrication',
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-      } else {
-        company = companyBox.values.first;
-      }
+      final company = CompanyService.getOrCreateDefaultCompany();
 
       final pdfBytes = await PDFService.generateInvoicePDF(invoice, company);
       final fileName = '${invoice.formattedInvoiceNumber}.pdf';
@@ -683,19 +653,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
   Future<void> _printInvoice(Invoice invoice) async {
     try {
       // Get company info
-      final companyBox = DatabaseService.companyBox;
-      final Company company;
-      
-      if (companyBox.isEmpty) {
-        company = Company(
-          id: 'default',
-          name: 'LuxView Aluminum Fabrication',
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-      } else {
-        company = companyBox.values.first;
-      }
+      final company = CompanyService.getOrCreateDefaultCompany();
 
       final pdfBytes = await PDFService.generateInvoicePDF(invoice, company);
       await PDFService.printPDF(pdfBytes, name: invoice.formattedInvoiceNumber);
@@ -714,19 +672,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
   Future<void> _shareInvoice(Invoice invoice) async {
     try {
       // Get company info
-      final companyBox = DatabaseService.companyBox;
-      final Company company;
-      
-      if (companyBox.isEmpty) {
-        company = Company(
-          id: 'default',
-          name: 'LuxView Aluminum Fabrication',
-          createdAt: DateTime.now(),
-          updatedAt: DateTime.now(),
-        );
-      } else {
-        company = companyBox.values.first;
-      }
+      final company = CompanyService.getOrCreateDefaultCompany();
 
       final pdfBytes = await PDFService.generateInvoicePDF(invoice, company);
       await PDFService.sharePDF(pdfBytes, name: '${invoice.formattedInvoiceNumber}.pdf');

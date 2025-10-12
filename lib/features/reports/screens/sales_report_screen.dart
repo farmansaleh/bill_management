@@ -227,15 +227,8 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
   }
 
   Widget _buildRevenueBreakdown(List<Invoice> invoices) {
-    final paidCount = invoices.where((i) => i.paymentStatus == PaymentStatus.paid).length;
-    final pendingCount = invoices.where((i) => i.paymentStatus == PaymentStatus.pending).length;
-    final overdueCount = invoices.where((i) => i.isOverdue && i.paymentStatus != PaymentStatus.paid).length;
-
-    final paidRevenue = invoices
-        .where((i) => i.paymentStatus == PaymentStatus.paid)
-        .fold(0.0, (sum, i) => sum + i.totalAmount);
-    final pendingRevenue = invoices
-        .where((i) => i.paymentStatus == PaymentStatus.pending)
+    final totalCount = invoices.length;
+    final totalRevenue = invoices
         .fold(0.0, (sum, i) => sum + i.totalAmount);
 
     return Card(
@@ -256,27 +249,11 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
             ),
             const SizedBox(height: AppDimensions.spacing16),
             _buildBreakdownItem(
-              'Paid',
-              '$paidCount invoices',
-              AppNumberUtils.formatCurrency(paidRevenue),
-              AppColors.success,
+              'Total',
+              '$totalCount invoices',
+              AppNumberUtils.formatCurrency(totalRevenue),
+              AppColors.primary,
             ),
-            const Divider(),
-            _buildBreakdownItem(
-              'Pending',
-              '$pendingCount invoices',
-              AppNumberUtils.formatCurrency(pendingRevenue),
-              AppColors.warning,
-            ),
-            if (overdueCount > 0) ...[
-              const Divider(),
-              _buildBreakdownItem(
-                'Overdue',
-                '$overdueCount invoices',
-                'Action Required',
-                AppColors.error,
-              ),
-            ],
           ],
         ),
       ),
@@ -334,11 +311,9 @@ class _SalesReportScreenState extends ConsumerState<SalesReportScreen> {
     final customerNames = <String, String>{};
     
     for (final invoice in invoices) {
-      if (invoice.paymentStatus == PaymentStatus.paid) {
-        final customerId = invoice.customer.id;
-        customerTotals[customerId] = (customerTotals[customerId] ?? 0) + invoice.totalAmount;
-        customerNames[customerId] = invoice.customer.name;
-      }
+      final customerId = invoice.customer.id;
+      customerTotals[customerId] = (customerTotals[customerId] ?? 0) + invoice.totalAmount;
+      customerNames[customerId] = invoice.customer.name;
     }
 
     // Sort and get top 5

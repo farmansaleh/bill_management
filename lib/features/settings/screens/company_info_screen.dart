@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../shared/models/company.dart';
-import '../../../shared/services/database_service.dart';
+import '../providers/company_provider.dart';
 
 /// Company information screen for managing business details
 class CompanyInfoScreen extends ConsumerStatefulWidget {
@@ -18,73 +17,79 @@ class CompanyInfoScreen extends ConsumerStatefulWidget {
 class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _legalNameController = TextEditingController();
+  final _taglineController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _addressController = TextEditingController();
   final _cityController = TextEditingController();
   final _stateController = TextEditingController();
   final _zipCodeController = TextEditingController();
+  final _countryController = TextEditingController();
   final _taxIdController = TextEditingController();
+  final _defaultTaxRateController = TextEditingController();
+  final _defaultPaymentTermsController = TextEditingController();
+  final _termsController = TextEditingController();
 
-  bool _isLoading = true;
   bool _isSaving = false;
   Company? _existingCompany;
 
   @override
   void initState() {
     super.initState();
-    _loadCompanyInfo();
+    // Load company info after the frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadCompanyInfo();
+    });
   }
 
   @override
   void dispose() {
+    // Dispose all controllers to prevent memory leaks
     _nameController.dispose();
+    _legalNameController.dispose();
+    _taglineController.dispose();
     _emailController.dispose();
     _phoneController.dispose();
     _addressController.dispose();
     _cityController.dispose();
     _stateController.dispose();
     _zipCodeController.dispose();
+    _countryController.dispose();
     _taxIdController.dispose();
+    _defaultTaxRateController.dispose();
+    _defaultPaymentTermsController.dispose();
+    _termsController.dispose();
     super.dispose();
   }
 
-  Future<void> _loadCompanyInfo() async {
-    setState(() {
-      _isLoading = true;
+  void _loadCompanyInfo() {
+    final companyAsync = ref.read(companyNotifierProvider);
+    companyAsync.whenData((company) {
+      if (mounted && company != null) {
+        setState(() {
+          _existingCompany = company;
+          _nameController.text = company.name ?? '';
+          _legalNameController.text = company.legalName ?? '';
+          _taglineController.text = company.tagline ?? '';
+          _emailController.text = company.email ?? '';
+          _phoneController.text = company.phone ?? '';
+          _addressController.text = company.address ?? '';
+          _cityController.text = company.city ?? '';
+          _stateController.text = company.state ?? '';
+          _zipCodeController.text = company.zipCode ?? '';
+          _countryController.text = company.country ?? '';
+          _taxIdController.text = company.taxId ?? '';
+          _defaultTaxRateController.text = company.defaultTaxRate?.toString() ?? '0.0';
+          _defaultPaymentTermsController.text = company.defaultPaymentTerms?.toString() ?? '30';
+          _termsController.text = company.termsAndConditions ?? '';
+        });
+      }
     });
-
-    try {
-      final companyBox = DatabaseService.companyBox;
-      if (companyBox.isNotEmpty) {
-        _existingCompany = companyBox.values.first;
-        _nameController.text = _existingCompany!.name;
-        _emailController.text = _existingCompany!.email ?? '';
-        _phoneController.text = _existingCompany!.phone ?? '';
-        _addressController.text = _existingCompany!.address ?? '';
-        _cityController.text = _existingCompany!.city ?? '';
-        _stateController.text = _existingCompany!.state ?? '';
-        _zipCodeController.text = _existingCompany!.zipCode ?? '';
-        _taxIdController.text = _existingCompany!.taxId ?? '';
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error loading company info: $e'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
   }
 
   Future<void> _saveCompanyInfo() async {
-    if (!_formKey.currentState!.validate()) {
+    if (_formKey.currentState?.validate() != true || _existingCompany == null) {
       return;
     }
 
@@ -93,33 +98,25 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
     });
 
     try {
-      final companyBox = DatabaseService.companyBox;
-      
-      final company = _existingCompany?.copyWith(
+      final company = _existingCompany!.copyWith(
         name: _nameController.text.trim(),
+        legalName: _legalNameController.text.trim().isEmpty ? null : _legalNameController.text.trim(),
+        tagline: _taglineController.text.trim().isEmpty ? null : _taglineController.text.trim(),
         email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
         phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
         address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
         city: _cityController.text.trim().isEmpty ? null : _cityController.text.trim(),
         state: _stateController.text.trim().isEmpty ? null : _stateController.text.trim(),
         zipCode: _zipCodeController.text.trim().isEmpty ? null : _zipCodeController.text.trim(),
+        country: _countryController.text.trim().isEmpty ? null : _countryController.text.trim(),
         taxId: _taxIdController.text.trim().isEmpty ? null : _taxIdController.text.trim(),
-        updatedAt: DateTime.now(),
-      ) ?? Company(
-        id: const Uuid().v4(),
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-        phone: _phoneController.text.trim().isEmpty ? null : _phoneController.text.trim(),
-        address: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
-        city: _cityController.text.trim().isEmpty ? null : _cityController.text.trim(),
-        state: _stateController.text.trim().isEmpty ? null : _stateController.text.trim(),
-        zipCode: _zipCodeController.text.trim().isEmpty ? null : _zipCodeController.text.trim(),
-        taxId: _taxIdController.text.trim().isEmpty ? null : _taxIdController.text.trim(),
-        createdAt: DateTime.now(),
+        defaultTaxRate: double.tryParse(_defaultTaxRateController.text) ?? 0.0,
+        defaultPaymentTerms: int.tryParse(_defaultPaymentTermsController.text) ?? 30,
+        termsAndConditions: _termsController.text.trim().isEmpty ? null : _termsController.text.trim(),
         updatedAt: DateTime.now(),
       );
 
-      await companyBox.put(company.id, company);
+      await ref.read(companyNotifierProvider.notifier).updateCompany(company);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -134,156 +131,253 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error saving company info: $e'),
+            content: Text('Error: ${e.toString()}'),
             backgroundColor: AppColors.error,
           ),
         );
       }
     } finally {
-      setState(() {
-        _isSaving = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final companyAsync = ref.watch(companyNotifierProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Company Information'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         actions: [
-          if (!_isLoading)
-            IconButton(
-              icon: _isSaving
-                  ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 2,
-                      ),
-                    )
-                  : const Icon(Icons.check),
-              onPressed: _isSaving ? null : _saveCompanyInfo,
-              tooltip: 'Save',
-            ),
+          IconButton(
+            icon: _isSaving
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Icon(Icons.check),
+            onPressed: _isSaving ? null : _saveCompanyInfo,
+            tooltip: 'Save',
+          ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(AppDimensions.padding16),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: companyAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, _) => Center(child: Text('Error: $error')),
+        data: (_) => SingleChildScrollView(
+          padding: const EdgeInsets.all(AppDimensions.padding16),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildSectionTitle('Basic Information'),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _nameController,
+                  label: 'Company Name *',
+                  hint: 'Enter company name',
+                  icon: Icons.business,
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Company name is required';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _legalNameController,
+                  label: 'Legal Name',
+                  hint: 'Full legal business name',
+                  icon: Icons.account_balance,
+                ),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _taglineController,
+                  label: 'Tagline/Slogan',
+                  hint: 'Business tagline',
+                  icon: Icons.format_quote,
+                ),
+                const SizedBox(height: AppDimensions.spacing24),
+                _buildSectionTitle('Contact Information'),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _emailController,
+                  label: 'Email',
+                  hint: 'company@example.com',
+                  icon: Icons.email,
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value != null && value.trim().isNotEmpty) {
+                      final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                      if (!emailRegExp.hasMatch(value.trim())) {
+                        return 'Enter a valid email address';
+                      }
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _phoneController,
+                  label: 'Phone',
+                  hint: '+91 12345 67890',
+                  icon: Icons.phone,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: AppDimensions.spacing24),
+                _buildSectionTitle('Address'),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _addressController,
+                  label: 'Street Address',
+                  hint: '123 Main Street',
+                  icon: Icons.location_on,
+                ),
+                const SizedBox(height: AppDimensions.spacing16),
+                Row(
                   children: [
-                    _buildSectionTitle('Basic Information'),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    _buildTextField(
-                      controller: _nameController,
-                      label: 'Company Name',
-                      hint: 'Enter company name',
-                      icon: Icons.business,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Company name is required';
-                        }
-                        return null;
-                      },
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _cityController,
+                        label: 'City',
+                        hint: 'New York',
+                        icon: Icons.location_city,
+                      ),
                     ),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    _buildTextField(
-                      controller: _emailController,
-                      label: 'Email',
-                      hint: 'company@example.com',
-                      icon: Icons.email,
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    _buildTextField(
-                      controller: _phoneController,
-                      label: 'Phone',
-                      hint: '+1 234 567 8900',
-                      icon: Icons.phone,
-                      keyboardType: TextInputType.phone,
-                    ),
-                    const SizedBox(height: AppDimensions.spacing24),
-                    _buildSectionTitle('Address'),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    _buildTextField(
-                      controller: _addressController,
-                      label: 'Street Address',
-                      hint: '123 Main Street',
-                      icon: Icons.location_on,
-                    ),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _cityController,
-                            label: 'City',
-                            hint: 'New York',
-                            icon: Icons.location_city,
-                          ),
-                        ),
-                        const SizedBox(width: AppDimensions.spacing12),
-                        Expanded(
-                          child: _buildTextField(
-                            controller: _stateController,
-                            label: 'State',
-                            hint: 'NY',
-                            icon: Icons.map,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    _buildTextField(
-                      controller: _zipCodeController,
-                      label: 'ZIP Code',
-                      hint: '10001',
-                      icon: Icons.markunread_mailbox,
-                      keyboardType: TextInputType.number,
-                    ),
-                    const SizedBox(height: AppDimensions.spacing24),
-                    _buildSectionTitle('Tax Information'),
-                    const SizedBox(height: AppDimensions.spacing16),
-                    _buildTextField(
-                      controller: _taxIdController,
-                      label: 'Tax ID / EIN',
-                      hint: 'XX-XXXXXXX',
-                      icon: Icons.badge,
-                    ),
-                    const SizedBox(height: AppDimensions.spacing32),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: _isSaving ? null : _saveCompanyInfo,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.onPrimary,
-                          padding: const EdgeInsets.all(AppDimensions.padding16),
-                        ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Text('Save Company Information'),
+                    const SizedBox(width: AppDimensions.spacing12),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _stateController,
+                        label: 'State',
+                        hint: 'NY',
+                        icon: Icons.map,
                       ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: AppDimensions.spacing16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _zipCodeController,
+                        label: 'ZIP Code',
+                        hint: '400001',
+                        icon: Icons.markunread_mailbox,
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spacing12),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _countryController,
+                        label: 'Country',
+                        hint: 'India',
+                        icon: Icons.public,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spacing24),
+                _buildSectionTitle('Tax & Payment Settings'),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _taxIdController,
+                  label: 'Tax ID / GST No.',
+                  hint: 'GST Number',
+                  icon: Icons.badge,
+                ),
+                const SizedBox(height: AppDimensions.spacing16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _defaultTaxRateController,
+                        label: 'Default Tax Rate (%)',
+                        hint: '18',
+                        icon: Icons.percent,
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value != null && value.trim().isNotEmpty) {
+                            final rate = double.tryParse(value.trim());
+                            if (rate == null || rate < 0) {
+                              return 'Enter a valid tax rate';
+                            }
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spacing12),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: _defaultPaymentTermsController,
+                        label: 'Payment Terms (Days)',
+                        hint: '30',
+                        icon: Icons.calendar_month,
+                        keyboardType: TextInputType.number,
+                        validator: (value) {
+                          if (value != null && value.trim().isNotEmpty) {
+                            final terms = int.tryParse(value.trim());
+                            if (terms == null || terms <= 0) {
+                              return 'Enter valid payment terms';
+                            }
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spacing24),
+                _buildSectionTitle('Terms & Conditions'),
+                const SizedBox(height: AppDimensions.spacing16),
+                _buildTextField(
+                  controller: _termsController,
+                  label: 'Terms & Conditions',
+                  hint: 'Enter default terms and conditions for invoices',
+                  icon: Icons.description,
+                  maxLines: 4,
+                ),
+                const SizedBox(height: AppDimensions.spacing32),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isSaving ? null : _saveCompanyInfo,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
+                      padding: const EdgeInsets.all(AppDimensions.padding16),
+                    ),
+                    child: _isSaving
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : const Text('Save Company Information'),
+                  ),
+                ),
+              ],
             ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -304,6 +398,7 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
     required IconData icon,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
+    int maxLines = 1,
   }) {
     return TextFormField(
       controller: controller,
@@ -316,17 +411,16 @@ class _CompanyInfoScreenState extends ConsumerState<CompanyInfoScreen> {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radius12),
-          borderSide: BorderSide(color: AppColors.outline),
+          borderSide: const BorderSide(color: AppColors.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radius12),
-          borderSide: BorderSide(color: AppColors.primary, width: 2),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
       keyboardType: keyboardType,
       validator: validator,
+      maxLines: maxLines,
     );
   }
 }
-
-

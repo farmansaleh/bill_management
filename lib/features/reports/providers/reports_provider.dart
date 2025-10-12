@@ -62,29 +62,20 @@ class ReportStats {
     required List<Customer> customers,
     required List<Product> products,
   }) {
-    final paidInvoices = invoices.where((i) => i.paymentStatus == PaymentStatus.paid).length;
-    final pendingInvoices = invoices.where((i) => i.paymentStatus == PaymentStatus.pending).length;
-    final overdueInvoices = invoices.where((i) => i.isOverdue && i.paymentStatus != PaymentStatus.paid).length;
-
     final totalRevenue = invoices
-        .where((i) => i.paymentStatus == PaymentStatus.paid)
         .fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
 
-    final pendingRevenue = invoices
-        .where((i) => i.paymentStatus == PaymentStatus.pending)
-        .fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
-
-    final averageInvoiceValue = invoices.isEmpty ? 0.0 : totalRevenue / paidInvoices;
+    final averageInvoiceValue = invoices.isEmpty ? 0.0 : totalRevenue / invoices.length;
 
     final activeCustomers = customers.where((c) => c.status == CustomerStatus.active).length;
 
     return ReportStats(
       totalInvoices: invoices.length,
-      paidInvoices: paidInvoices,
-      pendingInvoices: pendingInvoices,
-      overdueInvoices: overdueInvoices,
+      paidInvoices: invoices.length,
+      pendingInvoices: 0,
+      overdueInvoices: 0,
       totalRevenue: totalRevenue,
-      pendingRevenue: pendingRevenue,
+      pendingRevenue: 0,
       averageInvoiceValue: averageInvoiceValue,
       totalCustomers: customers.length,
       activeCustomers: activeCustomers,
@@ -120,14 +111,13 @@ class SalesReport {
       );
     }
 
-    final paidInvoices = invoices.where((i) => i.paymentStatus == PaymentStatus.paid).toList();
-    final totalSales = paidInvoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
-    final amounts = paidInvoices.map((i) => i.totalAmount).toList();
+    final totalSales = invoices.fold(0.0, (sum, invoice) => sum + invoice.totalAmount);
+    final amounts = invoices.map((i) => i.totalAmount).toList();
 
     return SalesReport(
       totalSales: totalSales,
-      invoiceCount: paidInvoices.length,
-      averageValue: paidInvoices.isEmpty ? 0 : totalSales / paidInvoices.length,
+      invoiceCount: invoices.length,
+      averageValue: invoices.isEmpty ? 0 : totalSales / invoices.length,
       highestInvoice: amounts.isEmpty ? 0 : amounts.reduce((a, b) => a > b ? a : b),
       lowestInvoice: amounts.isEmpty ? 0 : amounts.reduce((a, b) => a < b ? a : b),
     );
