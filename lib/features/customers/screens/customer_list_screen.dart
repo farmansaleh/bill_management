@@ -17,7 +17,7 @@ class CustomerListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final customersAsync = ref.watch(customerNotifierProvider);
     final searchQuery = ref.watch(customerSearchProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Customers'),
@@ -36,7 +36,7 @@ class CustomerListScreen extends ConsumerWidget {
             tooltip: 'Import from Contacts',
           ),
           IconButton(
-            icon: const Icon(Icons.add),
+            icon: const Icon(Icons.person_add),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -73,43 +73,18 @@ class CustomerListScreen extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // Customer list
           Expanded(
             child: _buildCustomerList(context, ref, customersAsync),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: "customer_fab",
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const CustomerFormScreen(),
-            ),
-          );
-        },
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        icon: const Icon(Icons.person_add, size: 22),
-        label: const Text(
-          'New Customer',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            letterSpacing: 0.5,
-          ),
-        ),
-        elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
-  Widget _buildCustomerList(BuildContext context, WidgetRef ref, AsyncValue<List<Customer>> customersAsync) {
+  Widget _buildCustomerList(BuildContext context, WidgetRef ref,
+      AsyncValue<List<Customer>> customersAsync) {
     return customersAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
@@ -121,7 +96,8 @@ class CustomerListScreen extends ConsumerWidget {
             Text('Error loading customers: $error'),
             const SizedBox(height: AppDimensions.spacing16),
             ElevatedButton(
-              onPressed: () => ref.read(customerNotifierProvider.notifier).refresh(),
+              onPressed: () =>
+                  ref.read(customerNotifierProvider.notifier).refresh(),
               child: const Text('Retry'),
             ),
           ],
@@ -133,7 +109,8 @@ class CustomerListScreen extends ConsumerWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
+          padding:
+              const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
           itemCount: customers.length,
           itemBuilder: (context, index) {
             final customer = customers[index];
@@ -161,47 +138,40 @@ class CustomerListScreen extends ConsumerWidget {
               color: AppColors.grey,
             ),
           ),
-          const SizedBox(height: AppDimensions.spacing8),
-          Text(
-            'Add your first customer to get started',
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.grey,
-            ),
+          const SizedBox(height: AppDimensions.spacing24),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: AppDimensions.spacing12,
+            runSpacing: AppDimensions.spacing12,
+            children: [
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const ContactImportScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.contacts),
+                label: const Text('Import Contacts'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                ),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const CustomerFormScreen(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.add),
+                label: const Text('Add Manually'),
+              ),
+            ],
           ),
-                  const SizedBox(height: AppDimensions.spacing24),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: AppDimensions.spacing12,
-                    runSpacing: AppDimensions.spacing12,
-                    children: [
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const ContactImportScreen(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.contacts),
-                        label: const Text('Import Contacts'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.onPrimary,
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => const CustomerFormScreen(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add Manually'),
-                      ),
-                    ],
-                  ),
         ],
       ),
     );
@@ -218,7 +188,8 @@ class CustomerListScreen extends ConsumerWidget {
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (context) => CustomerDetailScreen(customerId: customer.id),
+              builder: (context) =>
+                  CustomerDetailScreen(customerId: customer.id),
             ),
           );
         },
@@ -233,7 +204,9 @@ class CustomerListScreen extends ConsumerWidget {
                   CircleAvatar(
                     backgroundColor: AppColors.primary,
                     child: Text(
-                      customer.name.isNotEmpty ? customer.name[0].toUpperCase() : '?',
+                      customer.name.isNotEmpty
+                          ? customer.name[0].toUpperCase()
+                          : '?',
                       style: AppTextStyles.titleMedium.copyWith(
                         color: AppColors.onPrimary,
                         fontWeight: FontWeight.bold,

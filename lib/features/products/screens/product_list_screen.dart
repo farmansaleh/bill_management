@@ -16,7 +16,7 @@ class ProductListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final productsAsync = ref.watch(productNotifierProvider);
     final searchQuery = ref.watch(productSearchProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Products'),
@@ -60,42 +60,18 @@ class ProductListScreen extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // Product list
           Expanded(
             child: _buildProductList(context, ref, productsAsync),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: "product_fab",
-        onPressed: () {
-          showDialog(
-            context: context,
-            builder: (context) => const AddProductModal(),
-          );
-        },
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        icon: const Icon(Icons.add_box, size: 22),
-        label: const Text(
-          'New Product',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            letterSpacing: 0.5,
-          ),
-        ),
-        elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
-  Widget _buildProductList(BuildContext context, WidgetRef ref, AsyncValue<List<Product>> productsAsync) {
+  Widget _buildProductList(BuildContext context, WidgetRef ref,
+      AsyncValue<List<Product>> productsAsync) {
     return productsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
@@ -107,7 +83,8 @@ class ProductListScreen extends ConsumerWidget {
             Text('Error loading products: $error'),
             const SizedBox(height: AppDimensions.spacing16),
             ElevatedButton(
-              onPressed: () => ref.read(productNotifierProvider.notifier).refresh(),
+              onPressed: () =>
+                  ref.read(productNotifierProvider.notifier).refresh(),
               child: const Text('Retry'),
             ),
           ],
@@ -119,7 +96,8 @@ class ProductListScreen extends ConsumerWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
+          padding:
+              const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
           itemCount: products.length,
           itemBuilder: (context, index) {
             final product = products[index];
@@ -147,13 +125,6 @@ class ProductListScreen extends ConsumerWidget {
               color: AppColors.grey,
             ),
           ),
-          const SizedBox(height: AppDimensions.spacing8),
-          Text(
-            'Add your first product to get started',
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.grey,
-            ),
-          ),
           const SizedBox(height: AppDimensions.spacing24),
           ElevatedButton.icon(
             onPressed: () {
@@ -170,7 +141,8 @@ class ProductListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildProductCard(BuildContext context, WidgetRef ref, Product product) {
+  Widget _buildProductCard(
+      BuildContext context, WidgetRef ref, Product product) {
     return Card(
       margin: const EdgeInsets.only(bottom: AppDimensions.margin12),
       elevation: AppDimensions.cardElevation,
@@ -284,7 +256,9 @@ class ProductListScreen extends ConsumerWidget {
             onPressed: () async {
               Navigator.of(context).pop();
               try {
-                await ref.read(productNotifierProvider.notifier).deleteProduct(product.id);
+                await ref
+                    .read(productNotifierProvider.notifier)
+                    .deleteProduct(product.id);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(

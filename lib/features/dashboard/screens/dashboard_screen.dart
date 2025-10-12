@@ -32,7 +32,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('LuxView Billing'),
+        title: const Text('LuxView Window System'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         centerTitle: false,
@@ -45,14 +45,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           children: [
             // Welcome section
             _buildWelcomeSection(context),
-            
+
             const SizedBox(height: AppDimensions.spacing32),
-            
+
             // Quick Actions
             _buildQuickActions(context, ref),
-            
+
             const SizedBox(height: AppDimensions.spacing32),
-            
+
             // Recent Invoices
             _buildRecentInvoices(context, ref),
           ],
@@ -90,7 +90,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget _buildWelcomeSection(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppDimensions.padding24),
+      padding: const EdgeInsets.all(AppDimensions.padding20),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -110,20 +110,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Welcome to LuxView',
+            'Welcome to LuxView Window System',
             style: AppTextStyles.headlineMedium.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.bold,
+              fontSize: 18,
             ),
           ),
-          const SizedBox(height: AppDimensions.spacing8),
+          const SizedBox(height: AppDimensions.spacing4),
           Text(
-            'Aluminum Fabrication Billing System',
+            'Aluminium fabrication billing system',
             style: AppTextStyles.bodyLarge.copyWith(
               color: Colors.white.withOpacity(0.9),
             ),
           ),
-          const SizedBox(height: AppDimensions.spacing16),
+          const SizedBox(height: AppDimensions.spacing12),
           Text(
             'Manage your business efficiently',
             style: AppTextStyles.bodyMedium.copyWith(
@@ -139,14 +140,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Quick Actions',
-          style: AppTextStyles.headlineSmall.copyWith(
-            fontWeight: FontWeight.bold,
-            color: AppColors.primary,
-          ),
-        ),
-        const SizedBox(height: AppDimensions.spacing20),
         Row(
           children: [
             Expanded(
@@ -210,7 +203,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 Icons.list_alt,
                 AppColors.primary,
                 () {
-                  ref.read(navigationIndexProvider.notifier).state = NavigationIndex.invoices;
+                  ref.read(navigationIndexProvider.notifier).state =
+                      NavigationIndex.invoices;
                 },
               ),
             ),
@@ -248,7 +242,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppDimensions.radius12),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding12), // Reduced padding
+            padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.padding12), // Reduced padding
             child: Row(
               children: [
                 Container(
@@ -263,11 +258,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     size: 22, // Slightly larger icon
                   ),
                 ),
-                const SizedBox(width: AppDimensions.spacing8), // Reduced spacing
+                const SizedBox(
+                    width: AppDimensions.spacing8), // Reduced spacing
                 Expanded(
                   child: Text(
                     title,
-                    style: AppTextStyles.bodyMedium.copyWith( // Changed from titleSmall to bodyMedium
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      // Changed from titleSmall to bodyMedium
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,
                     ),
@@ -307,7 +304,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             const Spacer(),
             TextButton(
               onPressed: () {
-                ref.read(navigationIndexProvider.notifier).state = NavigationIndex.invoices;
+                ref.read(navigationIndexProvider.notifier).state =
+                    NavigationIndex.invoices;
               },
               child: Text(
                 'View All',
@@ -338,7 +336,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             error: (error, stack) => Center(
               child: Text(
                 'Error loading invoices',
-                style: AppTextStyles.bodyMedium.copyWith(color: AppColors.error),
+                style:
+                    AppTextStyles.bodyMedium.copyWith(color: AppColors.error),
               ),
             ),
             data: (invoices) {

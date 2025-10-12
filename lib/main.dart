@@ -9,7 +9,7 @@ import 'shared/services/company_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   // Initialize database
   await DatabaseService.initialize();
   
@@ -41,7 +41,7 @@ class LuxViewApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'LuxView Billing',
+      title: 'LuxView Window System',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,

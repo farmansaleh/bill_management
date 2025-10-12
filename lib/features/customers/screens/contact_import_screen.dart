@@ -18,7 +18,8 @@ class ContactImportScreen extends ConsumerStatefulWidget {
   const ContactImportScreen({super.key});
 
   @override
-  ConsumerState<ContactImportScreen> createState() => _ContactImportScreenState();
+  ConsumerState<ContactImportScreen> createState() =>
+      _ContactImportScreenState();
 }
 
 class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
@@ -53,7 +54,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
     try {
       final contactService = ref.read(contactServiceProvider.notifier);
       final contacts = await contactService.getContacts();
-      
+
       setState(() {
         _contacts = contacts;
         _filteredContacts = contacts;
@@ -91,7 +92,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
   void _filterContacts(String query) {
     // Cancel previous timer if it exists
     _debounceTimer?.cancel();
-    
+
     // Create new timer for debouncing (300ms delay)
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       setState(() {
@@ -100,7 +101,8 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
         } else {
           _filteredContacts = _contacts.where((contact) {
             final name = contact.displayName.toLowerCase();
-            final phones = contact.phones.map((p) => p.number.toLowerCase()).join(' ');
+            final phones =
+                contact.phones.map((p) => p.number.toLowerCase()).join(' ');
             final searchQuery = query.toLowerCase();
             return name.contains(searchQuery) || phones.contains(searchQuery);
           }).toList();
@@ -113,7 +115,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
     try {
       final contactService = ref.read(contactServiceProvider.notifier);
       final displayInfo = contactService.getContactDisplayInfo(contact);
-      
+
       final name = displayInfo['name'] as String;
       final mobile = displayInfo['phone'] as String? ?? '';
       final email = displayInfo['email'] as String?;
@@ -124,7 +126,8 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Customer "${existingCustomer?.name}" already exists with this mobile number'),
+              content: Text(
+                  'Customer "${existingCustomer?.name}" already exists with this mobile number'),
               backgroundColor: AppColors.warning,
               duration: const Duration(seconds: 3),
             ),
@@ -134,11 +137,11 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
       }
 
       await ref.read(customerNotifierProvider.notifier).addCustomer(
-        name: name,
-        mobile: mobile,
-        email: email,
-        status: CustomerStatus.active,
-      );
+            name: name,
+            mobile: mobile,
+            email: email,
+            status: CustomerStatus.active,
+          );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -176,7 +179,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Import from Contacts'),
+        title: const Text('Import Customer from Contacts'),
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         actions: [
@@ -251,7 +254,9 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
               ),
               const SizedBox(height: AppDimensions.spacing16),
               Text(
-                _canOpenSettings ? 'Permission Required' : 'Failed to load contacts',
+                _canOpenSettings
+                    ? 'Permission Required'
+                    : 'Failed to load contacts',
                 style: AppTextStyles.headlineSmall.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -311,7 +316,9 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
             ),
             const SizedBox(height: AppDimensions.spacing16),
             Text(
-              _searchController.text.isEmpty ? 'No contacts found' : 'No matching contacts',
+              _searchController.text.isEmpty
+                  ? 'No contacts found'
+                  : 'No matching contacts',
               style: AppTextStyles.headlineSmall.copyWith(
                 color: AppColors.grey,
               ),
@@ -351,7 +358,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
   Widget _buildContactCard(Contact contact) {
     final contactService = ref.read(contactServiceProvider.notifier);
     final displayInfo = contactService.getContactDisplayInfo(contact);
-    
+
     return Card(
       margin: const EdgeInsets.only(bottom: AppDimensions.margin12),
       elevation: AppDimensions.cardElevation,
@@ -377,9 +384,9 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
                   ),
                 ),
               ),
-              
+
               const SizedBox(width: AppDimensions.spacing12),
-              
+
               // Contact Info
               Expanded(
                 child: Column(
@@ -435,7 +442,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
                   ],
                 ),
               ),
-              
+
               // Import Button
               IconButton(
                 onPressed: () => _importContact(contact),
