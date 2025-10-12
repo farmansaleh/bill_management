@@ -162,7 +162,7 @@ class CustomerDetailScreen extends ConsumerWidget {
                   radius: 40,
                   backgroundColor: AppColors.primary,
                   child: Text(
-                    customer.name[0].toUpperCase(),
+                    customer.name.isNotEmpty ? customer.name[0].toUpperCase() : '?',
                     style: AppTextStyles.headlineMedium.copyWith(
                       color: AppColors.onPrimary,
                       fontWeight: FontWeight.bold,

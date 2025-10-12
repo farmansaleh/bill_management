@@ -62,6 +62,16 @@ class CustomerNotifier extends StateNotifier<AsyncValue<List<Customer>>> {
     CustomerStatus status = CustomerStatus.active,
   }) async {
     try {
+      // Check for duplicate mobile number
+      if (CustomerService.isDuplicateMobile(mobile)) {
+        throw Exception('A customer with this mobile number already exists');
+      }
+
+      // Check for duplicate email if provided
+      if (email != null && email.isNotEmpty && CustomerService.isDuplicateEmail(email)) {
+        throw Exception('A customer with this email already exists');
+      }
+
       final customer = Customer(
         id: const Uuid().v4(),
         name: name,
@@ -77,16 +87,30 @@ class CustomerNotifier extends StateNotifier<AsyncValue<List<Customer>>> {
       await _loadCustomers();
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
+      rethrow; // Rethrow so UI can show specific error message
     }
   }
 
   Future<void> updateCustomer(Customer customer) async {
     try {
+      // Check for duplicate mobile number (excluding current customer)
+      if (CustomerService.isDuplicateMobile(customer.mobile, excludeId: customer.id)) {
+        throw Exception('Another customer with this mobile number already exists');
+      }
+
+      // Check for duplicate email if provided (excluding current customer)
+      if (customer.email != null && 
+          customer.email!.isNotEmpty && 
+          CustomerService.isDuplicateEmail(customer.email!, excludeId: customer.id)) {
+        throw Exception('Another customer with this email already exists');
+      }
+
       final updatedCustomer = customer.copyWith(updatedAt: DateTime.now());
       await CustomerService.updateCustomer(updatedCustomer);
       await _loadCustomers();
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
+      rethrow; // Rethrow so UI can show specific error message
     }
   }
 

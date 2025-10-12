@@ -11,11 +11,24 @@ import '../../products/widgets/add_product_modal.dart';
 import '../../navigation/providers/navigation_provider.dart';
 
 /// Dashboard screen for LuxView billing application
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -355,9 +368,11 @@ class DashboardScreen extends ConsumerWidget {
               final recentInvoices = invoices.take(5).toList();
 
               return Scrollbar(
+                controller: _scrollController,
                 thumbVisibility: true,
                 trackVisibility: true,
                 child: ListView.separated(
+                  controller: _scrollController,
                   padding: EdgeInsets.zero,
                   itemCount: recentInvoices.length,
                   separatorBuilder: (context, index) => _buildDivider(),

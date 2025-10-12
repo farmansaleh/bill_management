@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/validators/customer_validator.dart';
 import '../../../shared/models/customer.dart';
 import '../providers/customer_provider.dart';
 
@@ -77,12 +78,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 controller: _nameController,
                 label: 'Customer Name *',
                 hint: 'Enter customer name',
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Customer name is required';
-                  }
-                  return null;
-                },
+                validator: CustomerValidator.validateName,
               ),
               
               const SizedBox(height: AppDimensions.spacing16),
@@ -92,12 +88,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 label: 'Mobile Number *',
                 hint: 'Enter mobile number',
                 keyboardType: TextInputType.phone,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Mobile number is required';
-                  }
-                  return null;
-                },
+                validator: CustomerValidator.validateMobile,
               ),
               
               const SizedBox(height: AppDimensions.spacing16),
@@ -107,14 +98,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 label: 'Email (Optional)',
                 hint: 'Enter email address',
                 keyboardType: TextInputType.emailAddress,
-                validator: (value) {
-                  if (value != null && value.isNotEmpty) {
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                  }
-                  return null;
-                },
+                validator: CustomerValidator.validateEmail,
               ),
               
               const SizedBox(height: AppDimensions.spacing16),
@@ -124,6 +108,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 label: 'Notes (Optional)',
                 hint: 'Enter any additional notes',
                 maxLines: 3,
+                validator: CustomerValidator.validateNotes,
               ),
               
               const SizedBox(height: AppDimensions.spacing24),
@@ -252,22 +237,32 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       });
       
       try {
+        // Clean and normalize input data
+        final cleanName = CustomerValidator.cleanName(_nameController.text);
+        final cleanMobile = CustomerValidator.cleanMobile(_mobileController.text);
+        final cleanEmail = _emailController.text.trim().isEmpty 
+            ? null 
+            : CustomerValidator.cleanEmail(_emailController.text);
+        final cleanNotes = _notesController.text.trim().isEmpty 
+            ? null 
+            : _notesController.text.trim();
+
         if (widget.customer == null) {
           // Add new customer
           await ref.read(customerNotifierProvider.notifier).addCustomer(
-            name: _nameController.text.trim(),
-            mobile: _mobileController.text.trim(),
-            email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-            notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+            name: cleanName,
+            mobile: cleanMobile,
+            email: cleanEmail,
+            notes: cleanNotes,
             status: _status,
           );
         } else {
           // Update existing customer
           final updatedCustomer = widget.customer!.copyWith(
-            name: _nameController.text.trim(),
-            mobile: _mobileController.text.trim(),
-            email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-            notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+            name: cleanName,
+            mobile: cleanMobile,
+            email: cleanEmail,
+            notes: cleanNotes,
             status: _status,
             updatedAt: DateTime.now(),
           );

@@ -233,7 +233,7 @@ class CustomerListScreen extends ConsumerWidget {
                   CircleAvatar(
                     backgroundColor: AppColors.primary,
                     child: Text(
-                      customer.name[0].toUpperCase(),
+                      customer.name.isNotEmpty ? customer.name[0].toUpperCase() : '?',
                       style: AppTextStyles.titleMedium.copyWith(
                         color: AppColors.onPrimary,
                         fontWeight: FontWeight.bold,

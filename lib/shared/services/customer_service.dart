@@ -76,4 +76,43 @@ class CustomerService {
       'totalRevenue': customers.fold(0.0, (sum, customer) => sum + customer.totalAmount),
     };
   }
+
+  // Check if customer exists by mobile number
+  static Customer? getCustomerByMobile(String mobile) {
+    try {
+      return box.values.firstWhere(
+        (customer) => customer.mobile == mobile,
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Check if customer exists by email
+  static Customer? getCustomerByEmail(String email) {
+    try {
+      return box.values.firstWhere(
+        (customer) => customer.email?.toLowerCase() == email.toLowerCase(),
+      );
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Check for duplicate mobile (excluding specific customer ID for updates)
+  static bool isDuplicateMobile(String mobile, {String? excludeId}) {
+    return box.values.any(
+      (customer) => customer.mobile == mobile && customer.id != excludeId,
+    );
+  }
+
+  // Check for duplicate email (excluding specific customer ID for updates)
+  static bool isDuplicateEmail(String email, {String? excludeId}) {
+    if (email.isEmpty) return false;
+    return box.values.any(
+      (customer) => 
+        customer.email?.toLowerCase() == email.toLowerCase() && 
+        customer.id != excludeId,
+    );
+  }
 }

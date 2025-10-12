@@ -1,12 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/services/contact_service.dart';
+import '../../../shared/services/customer_service.dart';
 import '../providers/customer_provider.dart';
 import '../widgets/add_customer_modal.dart';
 
@@ -24,6 +27,8 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
   List<Contact> _filteredContacts = [];
   bool _isLoading = false;
   String? _errorMessage;
+  bool _canOpenSettings = false;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -34,6 +39,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _debounceTimer?.cancel();
     super.dispose();
   }
 
@@ -41,6 +47,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
+      _canOpenSettings = false;
     });
 
     try {
@@ -52,26 +59,53 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
         _filteredContacts = contacts;
         _isLoading = false;
       });
+    } on ContactPermissionException catch (e) {
+      setState(() {
+        _errorMessage = e.message;
+        _canOpenSettings = e.canOpenSettings;
+        _isLoading = false;
+      });
+    } on ContactLoadException catch (e) {
+      setState(() {
+        _errorMessage = e.message;
+        _canOpenSettings = false;
+        _isLoading = false;
+      });
     } catch (e) {
       setState(() {
-        _errorMessage = e.toString();
+        _errorMessage = 'An unexpected error occurred: ${e.toString()}';
+        _canOpenSettings = false;
         _isLoading = false;
       });
     }
   }
 
+  Future<void> _openSettings() async {
+    await openAppSettings();
+    // Give user time to grant permission and return
+    await Future.delayed(const Duration(seconds: 1));
+    // Retry loading contacts
+    _loadContacts();
+  }
+
   void _filterContacts(String query) {
-    setState(() {
-      if (query.isEmpty) {
-        _filteredContacts = _contacts;
-      } else {
-        _filteredContacts = _contacts.where((contact) {
-          final name = contact.displayName.toLowerCase();
-          final phones = contact.phones.map((p) => p.number.toLowerCase()).join(' ');
-          final searchQuery = query.toLowerCase();
-          return name.contains(searchQuery) || phones.contains(searchQuery);
-        }).toList();
-      }
+    // Cancel previous timer if it exists
+    _debounceTimer?.cancel();
+    
+    // Create new timer for debouncing (300ms delay)
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      setState(() {
+        if (query.isEmpty) {
+          _filteredContacts = _contacts;
+        } else {
+          _filteredContacts = _contacts.where((contact) {
+            final name = contact.displayName.toLowerCase();
+            final phones = contact.phones.map((p) => p.number.toLowerCase()).join(' ');
+            final searchQuery = query.toLowerCase();
+            return name.contains(searchQuery) || phones.contains(searchQuery);
+          }).toList();
+        }
+      });
     });
   }
 
@@ -80,27 +114,36 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
       final contactService = ref.read(contactServiceProvider.notifier);
       final displayInfo = contactService.getContactDisplayInfo(contact);
       
-      final customer = Customer(
-        id: const Uuid().v4(),
-        name: displayInfo['name'] as String,
-        mobile: displayInfo['phone'] as String? ?? '',
-        email: displayInfo['email'] as String?,
-        status: CustomerStatus.active,
-        createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
-      );
+      final name = displayInfo['name'] as String;
+      final mobile = displayInfo['phone'] as String? ?? '';
+      final email = displayInfo['email'] as String?;
+
+      // Check if customer already exists with this mobile number
+      if (CustomerService.isDuplicateMobile(mobile)) {
+        final existingCustomer = CustomerService.getCustomerByMobile(mobile);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Customer "${existingCustomer?.name}" already exists with this mobile number'),
+              backgroundColor: AppColors.warning,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+        return;
+      }
 
       await ref.read(customerNotifierProvider.notifier).addCustomer(
-        name: customer.name,
-        mobile: customer.mobile,
-        email: customer.email,
-        status: customer.status,
+        name: name,
+        mobile: mobile,
+        email: email,
+        status: CustomerStatus.active,
       );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Customer "${customer.name}" imported successfully'),
+            content: Text('Customer "$name" imported successfully'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -111,6 +154,7 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
           SnackBar(
             content: Text('Failed to import contact: $e'),
             backgroundColor: AppColors.error,
+            duration: const Duration(seconds: 3),
           ),
         );
       }
@@ -195,34 +239,62 @@ class _ContactImportScreenState extends ConsumerState<ContactImportScreen> {
 
     if (_errorMessage != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: AppColors.error,
-            ),
-            const SizedBox(height: AppDimensions.spacing16),
-            Text(
-              'Failed to load contacts',
-              style: AppTextStyles.headlineSmall,
-            ),
-            const SizedBox(height: AppDimensions.spacing8),
-            Text(
-              _errorMessage!,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.onSurfaceVariant,
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimensions.padding24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                _canOpenSettings ? Icons.settings : Icons.error_outline,
+                size: 64,
+                color: _canOpenSettings ? AppColors.warning : AppColors.error,
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppDimensions.spacing24),
-            ElevatedButton.icon(
-              onPressed: _loadContacts,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
-            ),
-          ],
+              const SizedBox(height: AppDimensions.spacing16),
+              Text(
+                _canOpenSettings ? 'Permission Required' : 'Failed to load contacts',
+                style: AppTextStyles.headlineSmall.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppDimensions.spacing12),
+              Text(
+                _errorMessage!,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppDimensions.spacing24),
+              if (_canOpenSettings) ...[
+                ElevatedButton.icon(
+                  onPressed: _openSettings,
+                  icon: const Icon(Icons.settings),
+                  label: const Text('Open Settings'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.padding24,
+                      vertical: AppDimensions.padding12,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.spacing12),
+              ],
+              OutlinedButton.icon(
+                onPressed: _loadContacts,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimensions.padding24,
+                    vertical: AppDimensions.padding12,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

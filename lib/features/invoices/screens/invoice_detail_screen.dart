@@ -293,7 +293,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 CircleAvatar(
                   backgroundColor: AppColors.primary,
                   child: Text(
-                    invoice.customer.name[0].toUpperCase(),
+                    invoice.customer.name.isNotEmpty ? invoice.customer.name[0].toUpperCase() : '?',
                     style: AppTextStyles.titleMedium.copyWith(
                       color: AppColors.onPrimary,
                       fontWeight: FontWeight.bold,
