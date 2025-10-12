@@ -14,7 +14,7 @@ import '../../../shared/services/invoice_service.dart';
 
 class InvoiceFormScreen extends ConsumerStatefulWidget {
   final Invoice? invoice;
-  
+
   const InvoiceFormScreen({super.key, this.invoice});
 
   @override
@@ -26,11 +26,11 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
   final _invoiceNumberController = TextEditingController();
   final _notesController = TextEditingController();
   final _addressController = TextEditingController();
-  
+
   Customer? _selectedCustomer;
   PaymentStatus _paymentStatus = PaymentStatus.pending;
   DateTime _issueDate = DateTime.now();
-  
+
   List<InvoiceItem> _items = [];
 
   @override
@@ -71,7 +71,8 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             onPressed: _saveInvoice,
             child: const Text(
               'Save',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style:
+                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -85,7 +86,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             children: [
               _buildSectionTitle('Invoice Information'),
               const SizedBox(height: AppDimensions.spacing16),
-              
+
               _buildTextField(
                 controller: _invoiceNumberController,
                 label: 'Invoice Number *',
@@ -97,29 +98,29 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                   return null;
                 },
               ),
-              
+
               const SizedBox(height: AppDimensions.spacing16),
-              
+
               _buildCustomerSelector(),
-              
+
               const SizedBox(height: AppDimensions.spacing16),
-              
+
               _buildTextField(
                 controller: _addressController,
                 label: 'Delivery Address',
                 hint: 'Enter delivery address for this invoice',
                 maxLines: 2,
               ),
-              
+
               const SizedBox(height: AppDimensions.spacing24),
-              
+
               _buildSectionTitle('Invoice Items'),
               const SizedBox(height: AppDimensions.spacing16),
-              
+
               _buildItemsList(),
-              
+
               const SizedBox(height: AppDimensions.spacing24),
-              
+
               // Totals Summary
               if (_items.isNotEmpty) ...[
                 _buildSectionTitle('Invoice Summary'),
@@ -127,19 +128,19 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                 _buildTotalsSummary(),
                 const SizedBox(height: AppDimensions.spacing24),
               ],
-              
+
               _buildSectionTitle('Notes'),
               const SizedBox(height: AppDimensions.spacing16),
-              
+
               _buildTextField(
                 controller: _notesController,
                 label: 'Notes',
                 hint: 'Enter any additional notes',
                 maxLines: 3,
               ),
-              
+
               const SizedBox(height: AppDimensions.spacing32),
-              
+
               _buildSaveButton(),
             ],
           ),
@@ -238,24 +239,37 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
           ),
           child: Row(
             children: [
-              Expanded(flex: 2, child: Text('Product', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Qty', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Rate', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
-              Expanded(child: Text('Total', style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.bold))),
+              Expanded(
+                  flex: 2,
+                  child: Text('Product',
+                      style: AppTextStyles.bodyMedium
+                          .copyWith(fontWeight: FontWeight.bold))),
+              Expanded(
+                  child: Text('Qty',
+                      style: AppTextStyles.bodyMedium
+                          .copyWith(fontWeight: FontWeight.bold))),
+              Expanded(
+                  child: Text('Rate',
+                      style: AppTextStyles.bodyMedium
+                          .copyWith(fontWeight: FontWeight.bold))),
+              Expanded(
+                  child: Text('Total',
+                      style: AppTextStyles.bodyMedium
+                          .copyWith(fontWeight: FontWeight.bold))),
               const SizedBox(width: 40), // Space for delete button
             ],
           ),
         ),
-        
+
         const SizedBox(height: AppDimensions.spacing8),
-        
+
         // Items rows
         ..._items.asMap().entries.map((entry) {
           int index = entry.key;
           InvoiceItem item = entry.value;
           return _buildItemRow(index, item);
         }).toList(),
-        
+
         // Add new item row
         _buildAddItemRow(),
       ],
@@ -319,11 +333,12 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
               ),
               IconButton(
                 onPressed: () => _deleteItem(index),
-                icon: const Icon(Icons.delete, color: AppColors.error, size: 20),
+                icon:
+                    const Icon(Icons.delete, color: AppColors.error, size: 20),
               ),
             ],
           ),
-          
+
           // Details row
           if (item.area > 0)
             Padding(
@@ -370,12 +385,12 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     for (final item in _items) {
       subtotal += item.totalAmount;
     }
-    
+
     final taxRate = 0.0;
     final taxAmount = subtotal * taxRate;
     final discountAmount = 0.0;
     final totalAmount = subtotal + taxAmount - discountAmount;
-    
+
     return Container(
       padding: const EdgeInsets.all(AppDimensions.padding16),
       decoration: BoxDecoration(
@@ -403,18 +418,20 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
         children: [
           Text(
             label,
-            style: isTotal 
-                ? AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.bold)
+            style: isTotal
+                ? AppTextStyles.titleMedium
+                    .copyWith(fontWeight: FontWeight.bold)
                 : AppTextStyles.bodyMedium,
           ),
           Text(
             '\$${amount.toStringAsFixed(2)}',
-            style: isTotal 
+            style: isTotal
                 ? AppTextStyles.titleLarge.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   )
-                : AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.w600),
+                : AppTextStyles.titleMedium
+                    .copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -466,7 +483,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     final qty = itemData['qty'] as double;
     final rate = itemData['rate'] as double;
     final amt = itemData['amt'] as double;
-    
+
     final item = InvoiceItem(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       product: product,
@@ -479,11 +496,11 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
     );
-    
+
     setState(() {
       _items.add(item);
     });
-    
+
     _calculateTotals();
   }
 
@@ -518,12 +535,12 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     for (final item in _items) {
       subtotal += item.totalAmount;
     }
-    
+
     final taxRate = 0.0;
     final taxAmount = subtotal * taxRate;
     final discountAmount = 0.0;
     final totalAmount = subtotal + taxAmount - discountAmount;
-    
+
     setState(() {
       // Update totals if needed
     });
@@ -540,7 +557,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
         );
         return;
       }
-      
+
       if (_items.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -550,34 +567,36 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
         );
         return;
       }
-      
+
       try {
         // Calculate totals
         double subtotal = 0.0;
         for (final item in _items) {
           subtotal += item.totalAmount;
         }
-        
+
         final taxRate = 0.0;
         final taxAmount = subtotal * taxRate;
         final discountAmount = 0.0;
         final totalAmount = subtotal + taxAmount - discountAmount;
-        
+
         if (widget.invoice == null) {
           // Create new invoice
           await ref.read(invoiceNotifierProvider.notifier).addInvoice(
-            invoiceNumber: _invoiceNumberController.text.trim(),
-            customer: _selectedCustomer!,
-            items: _items,
-            issueDate: _issueDate,
-            paymentStatus: _paymentStatus,
-            subtotal: subtotal,
-            taxRate: taxRate,
-            taxAmount: taxAmount,
-            discountAmount: discountAmount,
-            totalAmount: totalAmount,
-            notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-          );
+                invoiceNumber: _invoiceNumberController.text.trim(),
+                customer: _selectedCustomer!,
+                items: _items,
+                issueDate: _issueDate,
+                paymentStatus: _paymentStatus,
+                subtotal: subtotal,
+                taxRate: taxRate,
+                taxAmount: taxAmount,
+                discountAmount: discountAmount,
+                totalAmount: totalAmount,
+                notes: _notesController.text.trim().isEmpty
+                    ? null
+                    : _notesController.text.trim(),
+              );
         } else {
           // Update existing invoice
           final updatedInvoice = widget.invoice!.copyWith(
@@ -591,19 +610,23 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             taxAmount: taxAmount,
             discountAmount: discountAmount,
             totalAmount: totalAmount,
-            notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+            notes: _notesController.text.trim().isEmpty
+                ? null
+                : _notesController.text.trim(),
             updatedAt: DateTime.now(),
           );
-          await ref.read(invoiceNotifierProvider.notifier).updateInvoice(updatedInvoice);
+          await ref
+              .read(invoiceNotifierProvider.notifier)
+              .updateInvoice(updatedInvoice);
         }
-        
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                widget.invoice == null 
-                  ? 'Invoice created successfully!' 
-                  : 'Invoice updated successfully!',
+                widget.invoice == null
+                    ? 'Invoice created successfully!'
+                    : 'Invoice updated successfully!',
               ),
               backgroundColor: AppColors.success,
             ),
@@ -632,7 +655,7 @@ class _CustomerSelectionDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final customersAsync = ref.watch(customerListProvider);
-    
+
     return Dialog(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radius16),
@@ -645,15 +668,15 @@ class _CustomerSelectionDialog extends ConsumerWidget {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.all(AppDimensions.padding24),
+              padding: const EdgeInsets.all(AppDimensions.padding20),
               child: Row(
                 children: [
                   Icon(
                     Icons.person,
                     color: AppColors.primary,
-                    size: 28,
+                    size: 20,
                   ),
-                  const SizedBox(width: AppDimensions.spacing12),
+                  const SizedBox(width: AppDimensions.spacing8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -661,15 +684,9 @@ class _CustomerSelectionDialog extends ConsumerWidget {
                         Text(
                           'Select Customer',
                           style: AppTextStyles.titleLarge.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Choose a customer for this invoice',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                          ),
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 17),
                         ),
                       ],
                     ),
@@ -681,7 +698,7 @@ class _CustomerSelectionDialog extends ConsumerWidget {
                 ],
               ),
             ),
-            
+
             // Customer List
             Expanded(
               child: customersAsync.when(
@@ -690,7 +707,8 @@ class _CustomerSelectionDialog extends ConsumerWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.error_outline, size: 64, color: AppColors.error),
+                      Icon(Icons.error_outline,
+                          size: 64, color: AppColors.error),
                       const SizedBox(height: AppDimensions.spacing16),
                       Text('Error loading customers: $error'),
                     ],
@@ -702,7 +720,8 @@ class _CustomerSelectionDialog extends ConsumerWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.person_off, size: 64, color: AppColors.grey),
+                          Icon(Icons.person_off,
+                              size: 64, color: AppColors.grey),
                           const SizedBox(height: AppDimensions.spacing16),
                           Text(
                             'No customers found',
@@ -710,25 +729,20 @@ class _CustomerSelectionDialog extends ConsumerWidget {
                               color: AppColors.grey,
                             ),
                           ),
-                          const SizedBox(height: AppDimensions.spacing8),
-                          Text(
-                            'Create a customer first',
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              color: AppColors.grey,
-                            ),
-                          ),
                         ],
                       ),
                     );
                   }
-                  
+
                   return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: AppDimensions.padding16),
                     itemCount: customers.length,
                     itemBuilder: (context, index) {
                       final customer = customers[index];
                       return Card(
-                        margin: const EdgeInsets.only(bottom: AppDimensions.spacing8),
+                        margin: const EdgeInsets.only(
+                            bottom: AppDimensions.spacing8),
                         child: ListTile(
                           leading: CircleAvatar(
                             backgroundColor: AppColors.primary.withOpacity(0.1),
@@ -785,12 +799,14 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
   @override
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(productListProvider);
-    
+
     return Container(
       margin: const EdgeInsets.only(bottom: AppDimensions.spacing8),
       padding: const EdgeInsets.all(AppDimensions.padding12),
       decoration: BoxDecoration(
-        border: Border.all(color: AppColors.primary.withOpacity(0.3), style: BorderStyle.solid),
+        border: Border.all(
+            color: AppColors.primary.withOpacity(0.3),
+            style: BorderStyle.solid),
         borderRadius: BorderRadius.circular(AppDimensions.radius8),
       ),
       child: Column(
@@ -808,7 +824,8 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                       labelText: 'Product',
                       border: InputBorder.none,
                       isDense: true,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     ),
                     items: productsAsync.when(
                       data: (products) => [
@@ -817,18 +834,23 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                           child: Text('Select Product'),
                         ),
                         ...products.map((product) => DropdownMenuItem<Product?>(
-                          value: product,
-                          child: Text(product.name, overflow: TextOverflow.ellipsis),
-                        )),
+                              value: product,
+                              child: Text(product.name,
+                                  overflow: TextOverflow.ellipsis),
+                            )),
                       ],
-                      loading: () => [const DropdownMenuItem<Product?>(
-                        value: null,
-                        child: Text('Loading...'),
-                      )],
-                      error: (_, __) => [const DropdownMenuItem<Product?>(
-                        value: null,
-                        child: Text('Error loading products'),
-                      )],
+                      loading: () => [
+                        const DropdownMenuItem<Product?>(
+                          value: null,
+                          child: Text('Loading...'),
+                        )
+                      ],
+                      error: (_, __) => [
+                        const DropdownMenuItem<Product?>(
+                          value: null,
+                          child: Text('Error loading products'),
+                        )
+                      ],
                     ),
                     onChanged: (Product? product) {
                       setState(() {
@@ -848,7 +870,8 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                             labelText: 'Width (in)',
                             border: InputBorder.none,
                             isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
                           ),
                         ),
                       ),
@@ -861,7 +884,8 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                             labelText: 'Height (in)',
                             border: InputBorder.none,
                             isDense: true,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            contentPadding: EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
                           ),
                         ),
                       ),
@@ -871,9 +895,9 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
               );
             },
           ),
-          
+
           const SizedBox(height: AppDimensions.spacing8),
-          
+
           // Quantity, Rate, and Amount
           Row(
             children: [
@@ -886,7 +910,8 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                     labelText: 'Qty',
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   ),
                 ),
               ),
@@ -900,7 +925,8 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                     labelText: 'Rate',
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                    contentPadding:
+                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   ),
                 ),
               ),
@@ -923,7 +949,8 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 onPressed: _addItem,
-                icon: const Icon(Icons.add_circle, color: AppColors.primary, size: 28),
+                icon: const Icon(Icons.add_circle,
+                    color: AppColors.primary, size: 28),
               ),
             ],
           ),
@@ -934,15 +961,15 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
 
   String _calculateAmount() {
     if (_selectedProduct == null) return '0.00';
-    
+
     final width = double.tryParse(_widthController.text) ?? 0.0;
     final height = double.tryParse(_heightController.text) ?? 0.0;
     final qty = double.tryParse(_qtyController.text) ?? 0.0;
     final rate = double.tryParse(_rateController.text) ?? 0.0;
-    
+
     final sqft = (width * height) / 144; // Convert to square feet
     final amt = sqft * qty * rate;
-    
+
     return '₹${amt.toStringAsFixed(2)}';
   }
 
@@ -956,12 +983,12 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
       );
       return;
     }
-    
+
     final width = double.tryParse(_widthController.text) ?? 0.0;
     final height = double.tryParse(_heightController.text) ?? 0.0;
     final qty = double.tryParse(_qtyController.text) ?? 0.0;
     final rate = double.tryParse(_rateController.text) ?? 0.0;
-    
+
     if (qty <= 0 || rate <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -971,10 +998,10 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
       );
       return;
     }
-    
+
     final sqft = (width * height) / 144; // Convert to square feet
     final amt = sqft * qty * rate;
-    
+
     widget.onAddItem({
       'product': _selectedProduct!,
       'width': width,
@@ -984,7 +1011,7 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
       'rate': rate,
       'amt': amt,
     });
-    
+
     // Clear fields
     _selectedProduct = null;
     _widthController.clear();

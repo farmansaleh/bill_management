@@ -9,7 +9,7 @@ import '../providers/product_provider.dart';
 /// Modal for adding/editing products
 class AddProductModal extends ConsumerStatefulWidget {
   final Product? product; // If null, it's adding; if not null, it's editing
-  
+
   const AddProductModal({super.key, this.product});
 
   @override
@@ -19,7 +19,7 @@ class AddProductModal extends ConsumerStatefulWidget {
 class _AddProductModalState extends ConsumerState<AddProductModal> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  
+
   bool _isLoading = false;
 
   @override
@@ -60,12 +60,13 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                     padding: const EdgeInsets.all(AppDimensions.padding12),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.radius12),
                     ),
                     child: const Icon(
                       Icons.inventory,
                       color: AppColors.primary,
-                      size: 24,
+                      size: 15,
                     ),
                   ),
                   const SizedBox(width: AppDimensions.spacing16),
@@ -74,15 +75,12 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.product == null ? 'Add New Product' : 'Edit Product',
+                          widget.product == null
+                              ? 'Add Product'
+                              : 'Edit Product',
                           style: AppTextStyles.headlineSmall.copyWith(
                             fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          widget.product == null ? 'Enter product details' : 'Update product information',
-                          style: AppTextStyles.bodyMedium.copyWith(
-                            color: AppColors.onSurfaceVariant,
+                            fontSize: 20,
                           ),
                         ),
                       ],
@@ -94,9 +92,9 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: AppDimensions.spacing24),
-              
+
               // Product name field
               TextFormField(
                 controller: _nameController,
@@ -109,7 +107,8 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppDimensions.radius8),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                    borderSide:
+                        const BorderSide(color: AppColors.primary, width: 2),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: AppDimensions.padding16,
@@ -125,19 +124,22 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                 style: AppTextStyles.bodyMedium,
                 autofocus: true,
               ),
-              
+
               const SizedBox(height: AppDimensions.spacing24),
-              
+
               // Action Buttons
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
+                      onPressed:
+                          _isLoading ? null : () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: AppDimensions.padding12),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: AppDimensions.padding4),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radius8),
                         ),
                       ),
                       child: const Text('Cancel'),
@@ -150,9 +152,11 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: AppDimensions.padding12),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: AppDimensions.padding4),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radius8),
                         ),
                       ),
                       child: _isLoading
@@ -161,10 +165,11 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    AppColors.onPrimary),
                               ),
                             )
-                          : Text(widget.product == null ? 'Add Product' : 'Update Product'),
+                          : Text(widget.product == null ? 'Add' : 'Update'),
                     ),
                   ),
                 ],
@@ -187,26 +192,26 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
       if (widget.product == null) {
         // Adding new product
         await ref.read(productNotifierProvider.notifier).addProduct(
-          name: _nameController.text.trim(),
-        );
+              name: _nameController.text.trim(),
+            );
       } else {
         // Updating existing product
         final updatedProduct = widget.product!.copyWith(
           name: _nameController.text.trim(),
           updatedAt: DateTime.now(),
         );
-        await ref.read(productNotifierProvider.notifier).updateProduct(updatedProduct);
+        await ref
+            .read(productNotifierProvider.notifier)
+            .updateProduct(updatedProduct);
       }
 
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              widget.product == null 
+            content: Text(widget.product == null
                 ? 'Product "${_nameController.text.trim()}" added successfully'
-                : 'Product "${_nameController.text.trim()}" updated successfully'
-            ),
+                : 'Product "${_nameController.text.trim()}" updated successfully'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -215,11 +220,9 @@ class _AddProductModalState extends ConsumerState<AddProductModal> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              widget.product == null 
+            content: Text(widget.product == null
                 ? 'Failed to add product: $e'
-                : 'Failed to update product: $e'
-            ),
+                : 'Failed to update product: $e'),
             backgroundColor: AppColors.error,
           ),
         );

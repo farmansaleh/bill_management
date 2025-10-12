@@ -175,7 +175,8 @@ class AppTheme {
         foregroundColor: AppColors.onPrimary,
         elevation: AppDimensions.elevation2,
         shadowColor: AppColors.shadow,
-        minimumSize: const Size(AppDimensions.buttonMinWidth, AppDimensions.buttonHeight),
+        minimumSize: const Size(
+            AppDimensions.buttonMinWidth, AppDimensions.buttonHeight),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.buttonBorderRadius),
         ),
@@ -190,7 +191,8 @@ class AppTheme {
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
         side: const BorderSide(color: AppColors.primary, width: 1.0),
-        minimumSize: const Size(AppDimensions.buttonMinWidth, AppDimensions.buttonHeight),
+        minimumSize: const Size(
+            AppDimensions.buttonMinWidth, AppDimensions.buttonHeight),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.buttonBorderRadius),
         ),
@@ -204,7 +206,8 @@ class AppTheme {
     return TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: AppColors.primary,
-        minimumSize: const Size(AppDimensions.buttonMinWidth, AppDimensions.buttonHeight),
+        minimumSize: const Size(
+            AppDimensions.buttonMinWidth, AppDimensions.buttonHeight),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.buttonBorderRadius),
         ),
@@ -249,8 +252,8 @@ class AppTheme {
   }
 
   /// Card theme
-  static CardTheme get _cardTheme {
-    return CardTheme(
+  static CardThemeData get _cardTheme {
+    return CardThemeData(
       color: AppColors.surface,
       elevation: AppDimensions.cardElevation,
       shadowColor: AppColors.shadow,
@@ -316,7 +319,8 @@ class AppTheme {
   static SnackBarThemeData get _snackBarTheme {
     return SnackBarThemeData(
       backgroundColor: AppColors.accent,
-      contentTextStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.white),
+      contentTextStyle:
+          AppTextStyles.bodyMedium.copyWith(color: AppColors.white),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.snackbarBorderRadius),
       ),
@@ -325,8 +329,8 @@ class AppTheme {
   }
 
   /// Dialog theme
-  static DialogTheme get _dialogTheme {
-    return DialogTheme(
+  static DialogThemeData get _dialogTheme {
+    return DialogThemeData(
       backgroundColor: AppColors.surface,
       elevation: AppDimensions.elevation8,
       shape: RoundedRectangleBorder(
@@ -351,8 +355,8 @@ class AppTheme {
   }
 
   /// Tab bar theme
-  static TabBarTheme get _tabBarTheme {
-    return TabBarTheme(
+  static TabBarThemeData get _tabBarTheme {
+    return TabBarThemeData(
       labelColor: AppColors.primary,
       unselectedLabelColor: AppColors.onSurfaceVariant,
       indicator: const UnderlineTabIndicator(

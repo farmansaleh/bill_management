@@ -16,7 +16,7 @@ class InvoiceListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final invoicesAsync = ref.watch(invoiceNotifierProvider);
     final searchQuery = ref.watch(invoiceSearchProvider);
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Invoices'),
@@ -61,17 +61,16 @@ class InvoiceListScreen extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           // Filter chips
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
+            padding:
+                const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
                   _buildFilterChip('All', true),
-                  const SizedBox(width: AppDimensions.spacing8),
-                  _buildFilterChip('Draft', false),
                   const SizedBox(width: AppDimensions.spacing8),
                   _buildFilterChip('Sent', false),
                   const SizedBox(width: AppDimensions.spacing8),
@@ -82,41 +81,15 @@ class InvoiceListScreen extends ConsumerWidget {
               ),
             ),
           ),
-          
+
           const SizedBox(height: AppDimensions.spacing16),
-          
+
           // Invoice list
           Expanded(
             child: _buildInvoiceList(context, ref, invoicesAsync),
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: "invoice_fab",
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const InvoiceFormScreen(),
-            ),
-          );
-        },
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        icon: const Icon(Icons.receipt_long, size: 22),
-        label: const Text(
-          'New Invoice',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
-            letterSpacing: 0.5,
-          ),
-        ),
-        elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 
@@ -132,7 +105,8 @@ class InvoiceListScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildInvoiceList(BuildContext context, WidgetRef ref, AsyncValue<List<Invoice>> invoicesAsync) {
+  Widget _buildInvoiceList(BuildContext context, WidgetRef ref,
+      AsyncValue<List<Invoice>> invoicesAsync) {
     return invoicesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
@@ -144,7 +118,8 @@ class InvoiceListScreen extends ConsumerWidget {
             Text('Error loading invoices: $error'),
             const SizedBox(height: AppDimensions.spacing16),
             ElevatedButton(
-              onPressed: () => ref.read(invoiceNotifierProvider.notifier).refresh(),
+              onPressed: () =>
+                  ref.read(invoiceNotifierProvider.notifier).refresh(),
               child: const Text('Retry'),
             ),
           ],
@@ -156,7 +131,8 @@ class InvoiceListScreen extends ConsumerWidget {
         }
 
         return ListView.builder(
-          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
+          padding:
+              const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
           itemCount: invoices.length,
           itemBuilder: (context, index) {
             final invoice = invoices[index];
@@ -181,13 +157,6 @@ class InvoiceListScreen extends ConsumerWidget {
           Text(
             'No invoices yet',
             style: AppTextStyles.headlineSmall.copyWith(
-              color: AppColors.grey,
-            ),
-          ),
-          const SizedBox(height: AppDimensions.spacing8),
-          Text(
-            'Create your first invoice to get started',
-            style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.grey,
             ),
           ),
@@ -236,7 +205,8 @@ class InvoiceListScreen extends ConsumerWidget {
                     height: 48,
                     decoration: BoxDecoration(
                       color: AppColors.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                      borderRadius:
+                          BorderRadius.circular(AppDimensions.radius8),
                     ),
                     child: Icon(
                       Icons.receipt,

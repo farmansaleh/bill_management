@@ -9,7 +9,7 @@ import '../providers/customer_provider.dart';
 
 class CustomerFormScreen extends ConsumerStatefulWidget {
   final Customer? customer;
-  
+
   const CustomerFormScreen({super.key, this.customer});
 
   @override
@@ -22,7 +22,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
   final _mobileController = TextEditingController();
   final _emailController = TextEditingController();
   final _notesController = TextEditingController();
-  
+
   CustomerStatus _status = CustomerStatus.active;
   bool _isLoading = false;
 
@@ -59,7 +59,8 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
             onPressed: _saveCustomer,
             child: const Text(
               'Save',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style:
+                  TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -73,16 +74,13 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
             children: [
               _buildSectionTitle('Customer Information'),
               const SizedBox(height: AppDimensions.spacing16),
-              
               _buildTextField(
                 controller: _nameController,
                 label: 'Customer Name *',
                 hint: 'Enter customer name',
                 validator: CustomerValidator.validateName,
               ),
-              
               const SizedBox(height: AppDimensions.spacing16),
-              
               _buildTextField(
                 controller: _mobileController,
                 label: 'Mobile Number *',
@@ -90,9 +88,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 keyboardType: TextInputType.phone,
                 validator: CustomerValidator.validateMobile,
               ),
-              
               const SizedBox(height: AppDimensions.spacing16),
-              
               _buildTextField(
                 controller: _emailController,
                 label: 'Email (Optional)',
@@ -100,9 +96,7 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 keyboardType: TextInputType.emailAddress,
                 validator: CustomerValidator.validateEmail,
               ),
-              
               const SizedBox(height: AppDimensions.spacing16),
-              
               _buildTextField(
                 controller: _notesController,
                 label: 'Notes (Optional)',
@@ -110,16 +104,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 maxLines: 3,
                 validator: CustomerValidator.validateNotes,
               ),
-              
               const SizedBox(height: AppDimensions.spacing24),
-              
               _buildSectionTitle('Status'),
               const SizedBox(height: AppDimensions.spacing16),
-              
               _buildStatusSelector(),
-              
               const SizedBox(height: AppDimensions.spacing32),
-              
               _buildSaveButton(),
             ],
           ),
@@ -164,7 +153,6 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       ),
     );
   }
-
 
   Widget _buildStatusSelector() {
     return Row(
@@ -216,11 +204,12 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
                 width: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
+                  valueColor:
+                      AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
                 ),
               )
             : Text(
-                widget.customer == null ? 'Add Customer' : 'Update Customer',
+                widget.customer == null ? 'Add' : 'Update',
                 style: AppTextStyles.titleMedium.copyWith(
                   color: AppColors.onPrimary,
                   fontWeight: FontWeight.bold,
@@ -235,27 +224,28 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       setState(() {
         _isLoading = true;
       });
-      
+
       try {
         // Clean and normalize input data
         final cleanName = CustomerValidator.cleanName(_nameController.text);
-        final cleanMobile = CustomerValidator.cleanMobile(_mobileController.text);
-        final cleanEmail = _emailController.text.trim().isEmpty 
-            ? null 
+        final cleanMobile =
+            CustomerValidator.cleanMobile(_mobileController.text);
+        final cleanEmail = _emailController.text.trim().isEmpty
+            ? null
             : CustomerValidator.cleanEmail(_emailController.text);
-        final cleanNotes = _notesController.text.trim().isEmpty 
-            ? null 
+        final cleanNotes = _notesController.text.trim().isEmpty
+            ? null
             : _notesController.text.trim();
 
         if (widget.customer == null) {
           // Add new customer
           await ref.read(customerNotifierProvider.notifier).addCustomer(
-            name: cleanName,
-            mobile: cleanMobile,
-            email: cleanEmail,
-            notes: cleanNotes,
-            status: _status,
-          );
+                name: cleanName,
+                mobile: cleanMobile,
+                email: cleanEmail,
+                notes: cleanNotes,
+                status: _status,
+              );
         } else {
           // Update existing customer
           final updatedCustomer = widget.customer!.copyWith(
@@ -266,16 +256,18 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
             status: _status,
             updatedAt: DateTime.now(),
           );
-          await ref.read(customerNotifierProvider.notifier).updateCustomer(updatedCustomer);
+          await ref
+              .read(customerNotifierProvider.notifier)
+              .updateCustomer(updatedCustomer);
         }
-        
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                widget.customer == null 
-                  ? 'Customer added successfully!' 
-                  : 'Customer updated successfully!',
+                widget.customer == null
+                    ? 'Customer added successfully!'
+                    : 'Customer updated successfully!',
               ),
               backgroundColor: AppColors.success,
             ),

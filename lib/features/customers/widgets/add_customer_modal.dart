@@ -21,7 +21,7 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
   final _mobileController = TextEditingController();
   final _emailController = TextEditingController();
   final _notesController = TextEditingController();
-  
+
   CustomerStatus _status = CustomerStatus.active;
   bool _isLoading = false;
 
@@ -55,7 +55,7 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
       child: Container(
         width: MediaQuery.of(context).size.width * 0.9,
         constraints: const BoxConstraints(maxWidth: 500),
-        padding: const EdgeInsets.all(AppDimensions.padding24),
+        padding: const EdgeInsets.all(AppDimensions.padding20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,26 +66,21 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                 Icon(
                   Icons.person_add,
                   color: AppColors.primary,
-                  size: 28,
+                  size: 25,
                 ),
-                const SizedBox(width: AppDimensions.spacing12),
+                const SizedBox(width: AppDimensions.spacing8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.customer == null ? 'Add Customer' : 'Edit Customer',
+                        widget.customer == null
+                            ? 'Add Customer'
+                            : 'Update Customer',
                         style: AppTextStyles.titleLarge.copyWith(
                           color: AppColors.primary,
                           fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        widget.customer == null 
-                          ? 'Add a new customer to your system'
-                          : 'Update customer information',
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          fontSize: 21,
                         ),
                       ),
                     ],
@@ -97,9 +92,9 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                 ),
               ],
             ),
-            
-            const SizedBox(height: AppDimensions.spacing24),
-            
+
+            const SizedBox(height: AppDimensions.spacing12),
+
             // Form (wrapped in Flexible + SingleChildScrollView for scrollability)
             Flexible(
               child: SingleChildScrollView(
@@ -119,9 +114,9 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                           return null;
                         },
                       ),
-                      
+
                       const SizedBox(height: AppDimensions.spacing16),
-                      
+
                       // Mobile
                       _buildTextField(
                         controller: _mobileController,
@@ -135,9 +130,9 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                           return null;
                         },
                       ),
-                      
+
                       const SizedBox(height: AppDimensions.spacing16),
-                      
+
                       // Email
                       _buildTextField(
                         controller: _emailController,
@@ -146,16 +141,17 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                         keyboardType: TextInputType.emailAddress,
                         validator: (value) {
                           if (value != null && value.isNotEmpty) {
-                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                .hasMatch(value)) {
                               return 'Please enter a valid email';
                             }
                           }
                           return null;
                         },
                       ),
-                      
+
                       const SizedBox(height: AppDimensions.spacing16),
-                      
+
                       // Notes
                       _buildTextField(
                         controller: _notesController,
@@ -163,14 +159,14 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                         hint: 'Enter any additional notes',
                         maxLines: 3,
                       ),
-                      
+
                       const SizedBox(height: AppDimensions.spacing24),
-                      
+
                       // Status
                       _buildStatusSelector(),
-                      
+
                       const SizedBox(height: AppDimensions.spacing24),
-                      
+
                       // Action Buttons
                       Row(
                         children: [
@@ -178,8 +174,10 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                             child: OutlinedButton(
                               onPressed: () => Navigator.of(context).pop(),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: AppDimensions.padding16),
-                                side: const BorderSide(color: AppColors.outline),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: AppDimensions.padding4),
+                                side:
+                                    const BorderSide(color: AppColors.outline),
                               ),
                               child: const Text('Cancel'),
                             ),
@@ -191,7 +189,8 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.onPrimary,
-                                padding: const EdgeInsets.symmetric(vertical: AppDimensions.padding16),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: AppDimensions.padding4),
                               ),
                               child: _isLoading
                                   ? const SizedBox(
@@ -199,11 +198,15 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
                                       width: 20,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.onPrimary),
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                AppColors.onPrimary),
                                       ),
                                     )
                                   : Text(
-                                      widget.customer == null ? 'Add Customer' : 'Update Customer',
+                                      widget.customer == null
+                                          ? 'Add'
+                                          : 'Update',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -386,43 +389,51 @@ class _AddCustomerModalState extends ConsumerState<AddCustomerModal> {
 
   Future<void> _saveCustomer() async {
     if (!_formKey.currentState!.validate()) return;
-    
+
     setState(() {
       _isLoading = true;
     });
-    
+
     try {
       if (widget.customer == null) {
         // Adding new customer
         await ref.read(customerNotifierProvider.notifier).addCustomer(
-          name: _nameController.text.trim(),
-          mobile: _mobileController.text.trim(),
-          email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-          notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-          status: _status,
-        );
+              name: _nameController.text.trim(),
+              mobile: _mobileController.text.trim(),
+              email: _emailController.text.trim().isEmpty
+                  ? null
+                  : _emailController.text.trim(),
+              notes: _notesController.text.trim().isEmpty
+                  ? null
+                  : _notesController.text.trim(),
+              status: _status,
+            );
       } else {
         // Updating existing customer
         final updatedCustomer = widget.customer!.copyWith(
           name: _nameController.text.trim(),
           mobile: _mobileController.text.trim(),
-          email: _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
-          notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+          email: _emailController.text.trim().isEmpty
+              ? null
+              : _emailController.text.trim(),
+          notes: _notesController.text.trim().isEmpty
+              ? null
+              : _notesController.text.trim(),
           status: _status,
           updatedAt: DateTime.now(),
         );
-        await ref.read(customerNotifierProvider.notifier).updateCustomer(updatedCustomer);
+        await ref
+            .read(customerNotifierProvider.notifier)
+            .updateCustomer(updatedCustomer);
       }
-      
+
       if (mounted) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              widget.customer == null
+            content: Text(widget.customer == null
                 ? 'Customer "${_nameController.text.trim()}" added successfully'
-                : 'Customer "${_nameController.text.trim()}" updated successfully'
-            ),
+                : 'Customer "${_nameController.text.trim()}" updated successfully'),
             backgroundColor: AppColors.success,
           ),
         );
