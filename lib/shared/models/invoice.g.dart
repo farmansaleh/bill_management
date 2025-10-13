@@ -37,13 +37,14 @@ class InvoiceAdapter extends TypeAdapter<Invoice> {
       revision: fields[20] as int,
       pdfPath: fields[21] as String?,
       specifications: (fields[22] as List).cast<Specification>(),
+      deliveryAddress: fields[23] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Invoice obj) {
     writer
-      ..writeByte(20)
+      ..writeByte(21)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -83,7 +84,9 @@ class InvoiceAdapter extends TypeAdapter<Invoice> {
       ..writeByte(21)
       ..write(obj.pdfPath)
       ..writeByte(22)
-      ..write(obj.specifications);
+      ..write(obj.specifications)
+      ..writeByte(23)
+      ..write(obj.deliveryAddress);
   }
 
   @override
@@ -128,6 +131,7 @@ _$InvoiceImpl _$$InvoiceImplFromJson(Map<String, dynamic> json) =>
               ?.map((e) => Specification.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      deliveryAddress: json['deliveryAddress'] as String?,
     );
 
 Map<String, dynamic> _$$InvoiceImplToJson(_$InvoiceImpl instance) =>
@@ -152,4 +156,5 @@ Map<String, dynamic> _$$InvoiceImplToJson(_$InvoiceImpl instance) =>
       'revision': instance.revision,
       'pdfPath': instance.pdfPath,
       'specifications': instance.specifications,
+      'deliveryAddress': instance.deliveryAddress,
     };

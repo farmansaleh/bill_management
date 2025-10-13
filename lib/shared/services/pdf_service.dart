@@ -4,10 +4,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import '../models/invoice.dart';
 import '../models/customer.dart';
 import '../models/company.dart';
+import 'asset_service.dart';
 
 /// PDF service for generating invoices and other documents
 class PDFService {
@@ -21,16 +21,17 @@ class PDFService {
   static Future<Uint8List> generateInvoicePDF(Invoice invoice, Company company) async {
     final pdf = pw.Document();
 
-    // Load Unicode-compatible font (Roboto supports Rupee symbol and other special characters)
-    // Using Google Fonts to download Roboto with full Unicode support
-    final fontData = await PdfGoogleFonts.robotoRegular();
-    final fontDataBold = await PdfGoogleFonts.robotoBold();
+    // Load Unicode-compatible font with lazy loading for better performance
+    final fontData = await AssetService.getFont();
+    final fontDataBold = await AssetService.getFontBold();
 
-    // Load logo image
+    // Load logo image with lazy loading
     pw.ImageProvider? logoImage;
     try {
-      final logoData = await rootBundle.load('assets/LuxView.png');
-      logoImage = pw.MemoryImage(logoData.buffer.asUint8List());
+      final logoData = await AssetService.getLogo();
+      if (logoData.isNotEmpty) {
+        logoImage = pw.MemoryImage(logoData);
+      }
     } catch (e) {
       // Logo not found, continue without it
       logoImage = null;
@@ -215,7 +216,22 @@ class PDFService {
               ],
             ),
           ],
-          if (invoice.customer.hasAddress) ...[
+          // Show delivery address if available, otherwise show customer address
+          if (invoice.deliveryAddress != null && invoice.deliveryAddress!.isNotEmpty) ...[
+            pw.SizedBox(height: 2),
+            pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text('Delivery Address: ', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                pw.Expanded(
+                  child: pw.Text(
+                    invoice.deliveryAddress!,
+                    style: const pw.TextStyle(fontSize: 10),
+                  ),
+                ),
+              ],
+            ),
+          ] else if (invoice.customer.hasAddress) ...[
             pw.SizedBox(height: 2),
             pw.Row(
               crossAxisAlignment: pw.CrossAxisAlignment.start,

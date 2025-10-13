@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/services/customer_service.dart';
+import '../../../shared/services/database_service.dart';
 
-/// Customer list provider
+/// Customer list provider with lazy loading
 final customerListProvider = FutureProvider<List<Customer>>((ref) async {
-  return await CustomerService.getAllCustomers();
+  // Wait for database initialization before loading data
+  await DatabaseService.waitForInitialization();
+  return CustomerService.getAllCustomers();
 });
 
 /// Customer search provider
@@ -47,6 +50,8 @@ class CustomerNotifier extends StateNotifier<AsyncValue<List<Customer>>> {
 
   Future<void> _loadCustomers() async {
     try {
+      // Wait for database initialization before loading
+      await DatabaseService.waitForInitialization();
       final customers = await CustomerService.getAllCustomers();
       state = AsyncValue.data(customers);
     } catch (e) {

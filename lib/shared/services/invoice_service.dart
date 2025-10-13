@@ -1,6 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/invoice.dart';
-import '../models/customer.dart';
 
 class InvoiceService {
   static const String _boxName = 'invoices';

@@ -6,12 +6,10 @@ import '../../../core/theme/app_dimensions.dart';
 import '../../../shared/models/invoice.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/services/pdf_service.dart';
-import '../../../shared/models/company.dart';
 import '../../../shared/services/company_service.dart';
 import '../providers/invoice_provider.dart';
 import 'invoice_preview_screen.dart';
 import 'invoice_form_screen.dart';
-import 'package:intl/intl.dart';
 
 /// Invoice detail screen showing complete invoice information
 class InvoiceDetailScreen extends ConsumerStatefulWidget {

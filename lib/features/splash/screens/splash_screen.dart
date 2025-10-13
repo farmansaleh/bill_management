@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/theme/app_dimensions.dart';
 import '../providers/splash_provider.dart';
 
 /// LuxView splash screen with brand introduction
@@ -21,7 +20,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   late Animation<double> _logoScaleAnimation;
   late Animation<double> _logoOpacityAnimation;
-  late Animation<double> _textSlideAnimation;
   late Animation<double> _fadeAnimation;
 
   @override
@@ -68,14 +66,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       curve: const Interval(0.0, 0.5, curve: Curves.easeIn),
     ));
 
-    // Text slide animation
-    _textSlideAnimation = Tween<double>(
-      begin: 50.0,
-      end: 0.0,
-    ).animate(CurvedAnimation(
-      parent: _textController,
-      curve: Curves.easeOutCubic,
-    ));
 
     // Fade animation
     _fadeAnimation = Tween<double>(
@@ -100,7 +90,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     await _fadeController.forward();
     
     // Navigate to next screen after animations complete
-    await Future.delayed(const Duration(milliseconds: 1500));
+    // Reduced delay for faster startup
+    await Future.delayed(const Duration(milliseconds: 800));
     if (mounted) {
       ref.read(splashProvider.notifier).navigateToNextScreen(context);
     }
@@ -247,9 +238,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     );
   }
 
-  Widget _buildTextSection() {
-    return const SizedBox.shrink(); // No text needed since logo has company name
-  }
 
   Widget _buildLoadingIndicator() {
     return Column(

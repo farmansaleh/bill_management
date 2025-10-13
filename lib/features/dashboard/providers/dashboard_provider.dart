@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/services/database_service.dart';
+import '../../../shared/services/performance_service.dart';
 
 /// Dashboard state management
 class DashboardNotifier extends StateNotifier<DashboardState> {
@@ -7,12 +9,16 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
     _loadDashboardData();
   }
 
-  /// Load dashboard data
+  /// Load dashboard data with lazy initialization and performance monitoring
   Future<void> _loadDashboardData() async {
+    PerformanceService.startTiming('dashboard_load');
     state = const DashboardState.loading();
     
     try {
-      // Get statistics from database
+      // Wait for database initialization before loading data
+      await DatabaseService.waitForInitialization();
+      
+      // Get statistics from database (cached)
       final stats = DatabaseService.getStats();
       
       // Calculate additional metrics
@@ -20,7 +26,7 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       final totalProducts = stats['products'] ?? 0;
       final totalInvoices = stats['invoices'] ?? 0;
       
-      // Calculate total revenue (simplified)
+      // Calculate total revenue (optimized)
       double totalRevenue = 0.0;
       final invoices = DatabaseService.invoicesBox.values;
       for (final invoice in invoices) {
@@ -33,7 +39,16 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         totalInvoices: totalInvoices,
         totalRevenue: totalRevenue,
       );
+      
+      // Log performance metrics
+      final duration = PerformanceService.endTiming('dashboard_load');
+      if (PerformanceService.isSlowOperation('dashboard_load')) {
+        // Log slow operation for optimization
+        // Log slow operation for optimization
+        debugPrint('⚠️ Slow dashboard load: ${duration.inMilliseconds}ms');
+      }
     } catch (e) {
+      PerformanceService.endTiming('dashboard_load');
       state = DashboardState.error(e.toString());
     }
   }

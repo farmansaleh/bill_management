@@ -77,11 +77,9 @@ class AppTheme {
       onError: AppColors.white,
       errorContainer: AppColors.errorContainer,
       onErrorContainer: AppColors.errorDark,
-      background: AppColors.background,
-      onBackground: AppColors.onBackground,
-      surface: AppColors.surface,
-      onSurface: AppColors.onSurface,
-      surfaceVariant: AppColors.surfaceVariant,
+      surface: AppColors.background,
+      onSurface: AppColors.onBackground,
+      surfaceContainerHighest: AppColors.surfaceVariant,
       onSurfaceVariant: AppColors.onSurfaceVariant,
       outline: AppColors.outline,
       outlineVariant: AppColors.outlineVariant,
@@ -113,11 +111,9 @@ class AppTheme {
       onError: AppColors.black,
       errorContainer: AppColors.errorDark,
       onErrorContainer: AppColors.white,
-      background: AppColors.black,
-      onBackground: AppColors.white,
-      surface: AppColors.greyDark,
+      surface: AppColors.black,
       onSurface: AppColors.white,
-      surfaceVariant: AppColors.grey,
+      surfaceContainerHighest: AppColors.grey,
       onSurfaceVariant: AppColors.greyLight,
       outline: AppColors.grey,
       outlineVariant: AppColors.greyDark,
@@ -342,17 +338,15 @@ class AppTheme {
   }
 
   /// Bottom sheet theme
-  static BottomSheetThemeData get _bottomSheetTheme {
-    return BottomSheetThemeData(
-      backgroundColor: AppColors.surface,
-      elevation: AppDimensions.elevation8,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AppDimensions.bottomSheetBorderRadius),
-        ),
+  static const BottomSheetThemeData _bottomSheetTheme = BottomSheetThemeData(
+    backgroundColor: AppColors.surface,
+    elevation: AppDimensions.elevation8,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppDimensions.bottomSheetBorderRadius),
       ),
-    );
-  }
+    ),
+  );
 
   /// Tab bar theme
   static TabBarThemeData get _tabBarTheme {
@@ -373,14 +367,14 @@ class AppTheme {
   /// Switch theme
   static SwitchThemeData get _switchTheme {
     return SwitchThemeData(
-      thumbColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.selected)) {
+      thumbColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
           return AppColors.primary;
         }
         return AppColors.grey;
       }),
-      trackColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.selected)) {
+      trackColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
           return AppColors.primaryContainer;
         }
         return AppColors.greyLight;
@@ -391,13 +385,13 @@ class AppTheme {
   /// Checkbox theme
   static CheckboxThemeData get _checkboxTheme {
     return CheckboxThemeData(
-      fillColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.selected)) {
+      fillColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
           return AppColors.primary;
         }
         return AppColors.surface;
       }),
-      checkColor: MaterialStateProperty.all(AppColors.onPrimary),
+      checkColor: WidgetStateProperty.all(AppColors.onPrimary),
       side: const BorderSide(color: AppColors.outline),
     );
   }
@@ -405,8 +399,8 @@ class AppTheme {
   /// Radio theme
   static RadioThemeData get _radioTheme {
     return RadioThemeData(
-      fillColor: MaterialStateProperty.resolveWith((states) {
-        if (states.contains(MaterialState.selected)) {
+      fillColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
           return AppColors.primary;
         }
         return AppColors.grey;
@@ -415,14 +409,12 @@ class AppTheme {
   }
 
   /// Slider theme
-  static SliderThemeData get _sliderTheme {
-    return SliderThemeData(
-      activeTrackColor: AppColors.primary,
-      inactiveTrackColor: AppColors.greyLight,
-      thumbColor: AppColors.primary,
-      overlayColor: AppColors.primaryContainer,
-    );
-  }
+  static const SliderThemeData _sliderTheme = SliderThemeData(
+    activeTrackColor: AppColors.primary,
+    inactiveTrackColor: AppColors.greyLight,
+    thumbColor: AppColors.primary,
+    overlayColor: AppColors.primaryContainer,
+  );
 
   /// Progress indicator theme
   static ProgressIndicatorThemeData get _progressIndicatorTheme {
@@ -459,7 +451,7 @@ class AppTheme {
     return const NavigationBarThemeData(
       backgroundColor: AppColors.surface,
       indicatorColor: AppColors.primaryContainer,
-      labelTextStyle: MaterialStatePropertyAll(AppTextStyles.labelSmall),
+      labelTextStyle: WidgetStatePropertyAll(AppTextStyles.labelSmall),
     );
   }
 

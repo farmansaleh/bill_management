@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:hive_flutter/hive_flutter.dart';
 import '../models/customer.dart';
 import '../models/product.dart';
@@ -20,12 +21,55 @@ class DatabaseService {
   static Box<Product>? _productsBox;
   static Box<Invoice>? _invoicesBox;
   static Box<Company>? _companyBox;
+  
+  // Lazy initialization support
+  static bool _isInitialized = false;
+  static final Completer<void> _initCompleter = Completer<void>();
 
-  /// Initialize the database
+  /// Initialize the database with parallel loading for better performance
   static Future<void> initialize() async {
-    await Hive.initFlutter();
+    if (_isInitialized) return;
     
-    // Register adapters
+    try {
+      await Hive.initFlutter();
+      
+      // Register adapters
+      _registerAdapters();
+
+      // Open boxes in parallel for faster initialization
+      final futures = [
+        Hive.openBox<Customer>(_customersBoxName),
+        Hive.openBox<Product>(_productsBoxName),
+        Hive.openBox<Invoice>(_invoicesBoxName),
+        Hive.openBox<Company>(_companyBoxName),
+      ];
+      
+      final boxes = await Future.wait(futures);
+      _customersBox = boxes[0] as Box<Customer>;
+      _productsBox = boxes[1] as Box<Product>;
+      _invoicesBox = boxes[2] as Box<Invoice>;
+      _companyBox = boxes[3] as Box<Company>;
+      
+      // Initialize services in parallel
+      await Future.wait([
+        CustomerService.initialize(),
+        ProductService.initialize(),
+        InvoiceService.initialize(),
+      ]);
+      
+      _isInitialized = true;
+      _initCompleter.complete();
+      
+      // Database initialized successfully
+    } catch (e) {
+      _initCompleter.completeError(e);
+      // Database initialization failed
+      rethrow;
+    }
+  }
+  
+  /// Register all Hive adapters
+  static void _registerAdapters() {
     Hive.registerAdapter(CustomerAdapter());
     Hive.registerAdapter(CustomerStatusAdapter());
     Hive.registerAdapter(ProductAdapter());
@@ -36,18 +80,15 @@ class DatabaseService {
     Hive.registerAdapter(CompanyTypeAdapter());
     Hive.registerAdapter(CompanyStatusAdapter());
     Hive.registerAdapter(SpecificationAdapter());
-
-    // Open boxes
-    _customersBox = await Hive.openBox<Customer>(_customersBoxName);
-    _productsBox = await Hive.openBox<Product>(_productsBoxName);
-    _invoicesBox = await Hive.openBox<Invoice>(_invoicesBoxName);
-    _companyBox = await Hive.openBox<Company>(_companyBoxName);
-    
-    // Initialize services
-    await CustomerService.initialize();
-    await ProductService.initialize();
-    await InvoiceService.initialize();
   }
+  
+  /// Wait for database initialization to complete
+  static Future<void> waitForInitialization() async {
+    await _initCompleter.future;
+  }
+  
+  /// Check if database is initialized
+  static bool get isInitialized => _isInitialized;
 
   /// Get customers box
   static Box<Customer> get customersBox {
@@ -97,14 +138,33 @@ class DatabaseService {
     await companyBox.clear();
   }
 
-  /// Get database statistics
+  /// Get database statistics with caching
+  static Map<String, int> _cachedStats = {};
+  static DateTime? _lastStatsUpdate;
+  
   static Map<String, int> getStats() {
-    return {
-      'customers': customersBox.length,
-      'products': productsBox.length,
-      'invoices': invoicesBox.length,
-      'company': companyBox.length,
-    };
+    final now = DateTime.now();
+    
+    // Cache stats for 5 seconds to avoid repeated calculations
+    if (_cachedStats.isEmpty || 
+        _lastStatsUpdate == null || 
+        now.difference(_lastStatsUpdate!).inSeconds > 5) {
+      _cachedStats = {
+        'customers': customersBox.length,
+        'products': productsBox.length,
+        'invoices': invoicesBox.length,
+        'company': companyBox.length,
+      };
+      _lastStatsUpdate = now;
+    }
+    
+    return Map.from(_cachedStats);
+  }
+  
+  /// Clear stats cache
+  static void clearStatsCache() {
+    _cachedStats.clear();
+    _lastStatsUpdate = null;
   }
 
   /// Backup data to JSON

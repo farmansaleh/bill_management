@@ -1,7 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hive/hive.dart';
 import 'customer.dart';
-import 'product.dart';
 import 'invoice_item.dart';
 import 'specification.dart';
 
@@ -33,6 +32,7 @@ class Invoice with _$Invoice {
     @HiveField(20) @Default(0) int revision,
     @HiveField(21) String? pdfPath,
     @HiveField(22) @Default([]) List<Specification> specifications,
+    @HiveField(23) String? deliveryAddress,
   }) = _Invoice;
 
   factory Invoice.fromJson(Map<String, dynamic> json) => _$InvoiceFromJson(json);

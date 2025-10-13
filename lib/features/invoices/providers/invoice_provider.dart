@@ -5,9 +5,12 @@ import '../../../shared/models/customer.dart';
 import '../../../shared/models/invoice_item.dart';
 import '../../../shared/models/specification.dart';
 import '../../../shared/services/invoice_service.dart';
+import '../../../shared/services/database_service.dart';
 
-/// Invoice list provider
+/// Invoice list provider with lazy loading
 final invoiceListProvider = FutureProvider<List<Invoice>>((ref) async {
+  // Wait for database initialization before loading data
+  await DatabaseService.waitForInitialization();
   return InvoiceService.getAllInvoices();
 });
 
@@ -49,6 +52,8 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
 
   Future<void> _loadInvoices() async {
     try {
+      // Wait for database initialization before loading
+      await DatabaseService.waitForInitialization();
       final invoices = InvoiceService.getAllInvoices();
       state = AsyncValue.data(invoices);
     } catch (e) {
@@ -70,6 +75,7 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
     String? terms,
     String? paymentTerms,
     List<Specification> specifications = const [],
+    String? deliveryAddress,
   }) async {
     try {
       final invoice = Invoice(
@@ -87,6 +93,7 @@ class InvoiceNotifier extends StateNotifier<AsyncValue<List<Invoice>>> {
         terms: terms,
         paymentTerms: paymentTerms,
         specifications: specifications,
+        deliveryAddress: deliveryAddress,
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );

@@ -43,6 +43,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     if (widget.invoice != null) {
       _invoiceNumberController.text = widget.invoice!.invoiceNumber;
       _notesController.text = widget.invoice!.notes ?? '';
+      _addressController.text = widget.invoice!.deliveryAddress ?? '';
       _selectedCustomer = widget.invoice!.customer;
       _issueDate = widget.invoice!.issueDate;
       _taxRate = widget.invoice!.taxRate;
@@ -375,12 +376,16 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
                   return DataRow(
                     cells: [
                       DataCell(
-                        SizedBox(
-                          width: 120,
-                          child: Text(
-                            item.product.name,
-                            style: AppTextStyles.bodyMedium,
-                            overflow: TextOverflow.ellipsis,
+                        Tooltip(
+                          message: item.product.name,
+                          child: SizedBox(
+                            width: 150,
+                            child: Text(
+                              item.product.name,
+                              style: AppTextStyles.bodyMedium,
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
                           ),
                         ),
                       ),
@@ -640,6 +645,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             totalAmount: totalAmount,
             notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
             specifications: _specifications,
+            deliveryAddress: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
           );
         } else {
           // Update existing invoice
@@ -655,6 +661,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
             totalAmount: totalAmount,
             notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
             specifications: _specifications,
+            deliveryAddress: _addressController.text.trim().isEmpty ? null : _addressController.text.trim(),
             updatedAt: DateTime.now(),
           );
           await ref
@@ -696,7 +703,7 @@ class _CustomerSelectionDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final customersAsync = ref.watch(customerListProvider);
+    final customersAsync = ref.watch(customerNotifierProvider);
 
     return Dialog(
       shape: RoundedRectangleBorder(
@@ -840,7 +847,7 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
 
   @override
   Widget build(BuildContext context) {
-    final productsAsync = ref.watch(productListProvider);
+    final productsAsync = ref.watch(productNotifierProvider);
 
     return Container(
       padding: const EdgeInsets.all(AppDimensions.padding16),
@@ -869,16 +876,48 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
           const SizedBox(height: AppDimensions.spacing16),
           
           // Product dropdown
-          DropdownButtonFormField<Product?>(
-            value: _selectedProduct,
-            decoration: InputDecoration(
-              labelText: 'Product *',
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppDimensions.radius8),
+          Container(
+            constraints: const BoxConstraints(maxWidth: double.infinity),
+            child: DropdownButtonFormField<Product?>(
+              value: _selectedProduct,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: 'Product *',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
+                ),
+                filled: true,
+                fillColor: Colors.white,
               ),
-              filled: true,
-              fillColor: Colors.white,
-            ),
+            selectedItemBuilder: (BuildContext context) {
+              return productsAsync.when(
+                data: (products) => [
+                  const DropdownMenuItem<Product?>(
+                    value: null,
+                    child: Text('Select Product'),
+                  ),
+                  ...products.map((product) => DropdownMenuItem<Product?>(
+                    value: product,
+                    child: Tooltip(
+                      message: product.name,
+                      child: Text(
+                        product.name,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                  )),
+                ],
+                loading: () => [const DropdownMenuItem<Product?>(
+                  value: null,
+                  child: Text('Loading...'),
+                )],
+                error: (_, __) => [const DropdownMenuItem<Product?>(
+                  value: null,
+                  child: Text('Error loading products'),
+                )],
+              );
+            },
             items: productsAsync.when(
               data: (products) => [
                 const DropdownMenuItem<Product?>(
@@ -887,7 +926,14 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                 ),
                 ...products.map((product) => DropdownMenuItem<Product?>(
                   value: product,
-                  child: Text(product.name),
+                  child: Tooltip(
+                    message: product.name,
+                    child: Text(
+                      product.name,
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
                 )),
               ],
               loading: () => [const DropdownMenuItem<Product?>(
@@ -904,6 +950,7 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
                 _selectedProduct = product;
               });
             },
+            ),
           ),
           const SizedBox(height: AppDimensions.spacing12),
           

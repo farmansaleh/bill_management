@@ -60,6 +60,8 @@ mixin _$Invoice {
   String? get pdfPath => throw _privateConstructorUsedError;
   @HiveField(22)
   List<Specification> get specifications => throw _privateConstructorUsedError;
+  @HiveField(23)
+  String? get deliveryAddress => throw _privateConstructorUsedError;
 
   /// Serializes this Invoice to a JSON map.
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -95,7 +97,8 @@ abstract class $InvoiceCopyWith<$Res> {
       @HiveField(19) DateTime updatedAt,
       @HiveField(20) int revision,
       @HiveField(21) String? pdfPath,
-      @HiveField(22) List<Specification> specifications});
+      @HiveField(22) List<Specification> specifications,
+      @HiveField(23) String? deliveryAddress});
 
   $CustomerCopyWith<$Res> get customer;
 }
@@ -135,6 +138,7 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
     Object? revision = null,
     Object? pdfPath = freezed,
     Object? specifications = null,
+    Object? deliveryAddress = freezed,
   }) {
     return _then(_value.copyWith(
       id: null == id
@@ -217,6 +221,10 @@ class _$InvoiceCopyWithImpl<$Res, $Val extends Invoice>
           ? _value.specifications
           : specifications // ignore: cast_nullable_to_non_nullable
               as List<Specification>,
+      deliveryAddress: freezed == deliveryAddress
+          ? _value.deliveryAddress
+          : deliveryAddress // ignore: cast_nullable_to_non_nullable
+              as String?,
     ) as $Val);
   }
 
@@ -258,7 +266,8 @@ abstract class _$$InvoiceImplCopyWith<$Res> implements $InvoiceCopyWith<$Res> {
       @HiveField(19) DateTime updatedAt,
       @HiveField(20) int revision,
       @HiveField(21) String? pdfPath,
-      @HiveField(22) List<Specification> specifications});
+      @HiveField(22) List<Specification> specifications,
+      @HiveField(23) String? deliveryAddress});
 
   @override
   $CustomerCopyWith<$Res> get customer;
@@ -297,6 +306,7 @@ class __$$InvoiceImplCopyWithImpl<$Res>
     Object? revision = null,
     Object? pdfPath = freezed,
     Object? specifications = null,
+    Object? deliveryAddress = freezed,
   }) {
     return _then(_$InvoiceImpl(
       id: null == id
@@ -379,6 +389,10 @@ class __$$InvoiceImplCopyWithImpl<$Res>
           ? _value._specifications
           : specifications // ignore: cast_nullable_to_non_nullable
               as List<Specification>,
+      deliveryAddress: freezed == deliveryAddress
+          ? _value.deliveryAddress
+          : deliveryAddress // ignore: cast_nullable_to_non_nullable
+              as String?,
     ));
   }
 }
@@ -406,7 +420,8 @@ class _$InvoiceImpl implements _Invoice {
       @HiveField(19) required this.updatedAt,
       @HiveField(20) this.revision = 0,
       @HiveField(21) this.pdfPath,
-      @HiveField(22) final List<Specification> specifications = const []})
+      @HiveField(22) final List<Specification> specifications = const [],
+      @HiveField(23) this.deliveryAddress})
       : _items = items,
         _specifications = specifications;
 
@@ -493,8 +508,12 @@ class _$InvoiceImpl implements _Invoice {
   }
 
   @override
+  @HiveField(23)
+  final String? deliveryAddress;
+
+  @override
   String toString() {
-    return 'Invoice(id: $id, invoiceNumber: $invoiceNumber, customer: $customer, items: $items, issueDate: $issueDate, subtotal: $subtotal, taxRate: $taxRate, taxAmount: $taxAmount, discountAmount: $discountAmount, totalAmount: $totalAmount, notes: $notes, terms: $terms, paymentTerms: $paymentTerms, paymentMethod: $paymentMethod, reference: $reference, createdAt: $createdAt, updatedAt: $updatedAt, revision: $revision, pdfPath: $pdfPath, specifications: $specifications)';
+    return 'Invoice(id: $id, invoiceNumber: $invoiceNumber, customer: $customer, items: $items, issueDate: $issueDate, subtotal: $subtotal, taxRate: $taxRate, taxAmount: $taxAmount, discountAmount: $discountAmount, totalAmount: $totalAmount, notes: $notes, terms: $terms, paymentTerms: $paymentTerms, paymentMethod: $paymentMethod, reference: $reference, createdAt: $createdAt, updatedAt: $updatedAt, revision: $revision, pdfPath: $pdfPath, specifications: $specifications, deliveryAddress: $deliveryAddress)';
   }
 
   @override
@@ -535,7 +554,9 @@ class _$InvoiceImpl implements _Invoice {
                 other.revision == revision) &&
             (identical(other.pdfPath, pdfPath) || other.pdfPath == pdfPath) &&
             const DeepCollectionEquality()
-                .equals(other._specifications, _specifications));
+                .equals(other._specifications, _specifications) &&
+            (identical(other.deliveryAddress, deliveryAddress) ||
+                other.deliveryAddress == deliveryAddress));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -561,7 +582,8 @@ class _$InvoiceImpl implements _Invoice {
         updatedAt,
         revision,
         pdfPath,
-        const DeepCollectionEquality().hash(_specifications)
+        const DeepCollectionEquality().hash(_specifications),
+        deliveryAddress
       ]);
 
   /// Create a copy of Invoice
@@ -601,7 +623,8 @@ abstract class _Invoice implements Invoice {
       @HiveField(19) required final DateTime updatedAt,
       @HiveField(20) final int revision,
       @HiveField(21) final String? pdfPath,
-      @HiveField(22) final List<Specification> specifications}) = _$InvoiceImpl;
+      @HiveField(22) final List<Specification> specifications,
+      @HiveField(23) final String? deliveryAddress}) = _$InvoiceImpl;
 
   factory _Invoice.fromJson(Map<String, dynamic> json) = _$InvoiceImpl.fromJson;
 
@@ -665,6 +688,9 @@ abstract class _Invoice implements Invoice {
   @override
   @HiveField(22)
   List<Specification> get specifications;
+  @override
+  @HiveField(23)
+  String? get deliveryAddress;
 
   /// Create a copy of Invoice
   /// with the given fields replaced by the non-null parameter values.

@@ -10,13 +10,28 @@ import 'shared/services/company_service.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize database
-  await DatabaseService.initialize();
-  
-  // Initialize company service
-  await CompanyService.initialize();
-  
+  // Start app immediately with loading state
   runApp(const ProviderScope(child: LuxViewApp()));
+  
+  // Initialize services in background for better startup performance
+  _initializeServicesInBackground();
+}
+
+/// Initialize services in background to avoid blocking app startup
+Future<void> _initializeServicesInBackground() async {
+  try {
+    // Initialize database in background
+    await DatabaseService.initialize();
+    
+    // Initialize company service in background
+    await CompanyService.initialize();
+    
+    // Services are now ready - app can continue with full functionality
+    debugPrint('✅ Background services initialized successfully');
+  } catch (e) {
+    // Handle initialization errors gracefully
+    debugPrint('❌ Error initializing background services: $e');
+  }
 }
 
 // Router configuration

@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 import '../../../shared/models/product.dart';
 import '../../../shared/services/product_service.dart';
+import '../../../shared/services/database_service.dart';
 
-/// Product list provider
+/// Product list provider with lazy loading
 final productListProvider = FutureProvider<List<Product>>((ref) async {
-  return await ProductService.getAllProducts();
+  // Wait for database initialization before loading data
+  await DatabaseService.waitForInitialization();
+  return ProductService.getAllProducts();
 });
 
 /// Product search provider
@@ -40,6 +43,8 @@ class ProductNotifier extends StateNotifier<AsyncValue<List<Product>>> {
 
   Future<void> _loadProducts() async {
     try {
+      // Wait for database initialization before loading
+      await DatabaseService.waitForInitialization();
       final products = await ProductService.getAllProducts();
       state = AsyncValue.data(products);
     } catch (e) {

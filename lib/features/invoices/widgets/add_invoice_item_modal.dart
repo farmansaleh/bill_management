@@ -53,7 +53,7 @@ class _AddInvoiceItemModalState extends ConsumerState<AddInvoiceItemModal> {
 
   @override
   Widget build(BuildContext context) {
-    final productsAsync = ref.watch(productListProvider);
+    final productsAsync = ref.watch(productNotifierProvider);
     
     return Dialog(
       shape: RoundedRectangleBorder(
