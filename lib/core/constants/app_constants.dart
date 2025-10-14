@@ -4,7 +4,35 @@ class AppConstants {
   static const String appName = 'LuxView Billing';
   static const String appVersion = '1.0.0';
   static const String appTagline = 'Aluminum Fabrication Billing System';
-  static const String companyName = 'LuxView Aluminum Fabrication';
+  // Company Information
+  static const String companyName = 'LuxView Window System';
+  static const String companyLegalName = 'Your Legal Business Name';
+  static const String companyTagline = 'Your Business Tagline';
+  static const String companyDescription = 'Your Business Description';
+  
+  // Company Contact Information
+  static const String companyEmail = 'your@email.com';
+  static const String companyPhone = 'Your Phone Number';
+  static const String companyWebsite = 'www.yourcompany.com';
+  
+  // Company Address
+  static const String companyAddress = 'Your Business Address';
+  static const String companyCity = 'Your City';
+  static const String companyState = 'Your State';
+  static const String companyZipCode = '12345';
+  static const String companyCountry = 'Your Country';
+  
+  // Business Details
+  static const String companyTaxId = 'Your Tax ID';
+  static const String companyRegistrationNumber = 'Your Registration Number';
+  static const String companyBankName = 'Your Bank Name';
+  static const String companyBankAccount = 'Your Bank Account';
+  static const String companyBankRouting = 'Your Bank Routing';
+  
+  // Business Terms
+  static const String companyTermsAndConditions = 'Your Terms and Conditions';
+  static const String companyPrivacyPolicy = 'Your Privacy Policy';
+  static const String companyInvoiceFooter = 'Thank you for your business!';
   
   // Default Values
   static const int defaultPaymentTerms = 30; // days

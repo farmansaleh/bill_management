@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/invoice.dart';
 import '../models/customer.dart';
 import '../models/company.dart';
+import '../../core/constants/app_constants.dart';
 import 'asset_service.dart';
 
 /// PDF service for generating invoices and other documents
@@ -99,32 +100,45 @@ class PDFService {
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
                     pw.Text(
-                      company.displayName,
+                      AppConstants.companyName,
                       style: pw.TextStyle(
                         fontSize: 20,
                         fontWeight: pw.FontWeight.bold,
                         color: primaryDark,
                       ),
                     ),
-                    if (company.tagline != null) ...[
-                      pw.SizedBox(height: 2),
-                      pw.Text(
-                        company.tagline!,
-                        style: pw.TextStyle(
-                          fontSize: 10,
-                          color: PdfColors.grey600,
-                        ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      AppConstants.companyTagline,
+                      style: pw.TextStyle(
+                        fontSize: 10,
+                        color: PdfColors.grey600,
                       ),
-                    ],
+                    ),
                     pw.SizedBox(height: 6),
                     pw.Text(
-                      company.fullAddress,
+                      AppConstants.companyAddress,
                       style: pw.TextStyle(fontSize: 9),
                     ),
-                    if (company.contactInfo.isNotEmpty) ...[
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      '${AppConstants.companyCity}, ${AppConstants.companyState} ${AppConstants.companyZipCode}',
+                      style: pw.TextStyle(fontSize: 9),
+                    ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      'Phone: ${AppConstants.companyPhone}',
+                      style: pw.TextStyle(fontSize: 9),
+                    ),
+                    pw.SizedBox(height: 2),
+                    pw.Text(
+                      'Email: ${AppConstants.companyEmail}',
+                      style: pw.TextStyle(fontSize: 9),
+                    ),
+                    if (AppConstants.companyWebsite.isNotEmpty) ...[
                       pw.SizedBox(height: 2),
                       pw.Text(
-                        company.contactInfo,
+                        'Website: ${AppConstants.companyWebsite}',
                         style: pw.TextStyle(fontSize: 9),
                       ),
                     ],
@@ -295,8 +309,8 @@ class PDFService {
               _buildTableCell(item.height > 0 ? '${item.height.toStringAsFixed(0)}"' : '-'),
               _buildTableCell(item.area > 0 ? item.area.toStringAsFixed(2) : '-'),
               _buildTableCell(item.quantity.toStringAsFixed(0)),
-              _buildTableCell('₹${item.unitPrice.toStringAsFixed(2)}'),
-              _buildTableCell('₹${item.totalAmount.toStringAsFixed(2)}', isBold: true),
+              _buildTableCell('Rs. ${item.unitPrice.toStringAsFixed(2)}'),
+              _buildTableCell('Rs. ${item.totalAmount.toStringAsFixed(2)}', isBold: true),
             ],
           );
         }),
@@ -309,7 +323,7 @@ class PDFService {
     return pw.Padding(
       padding: const pw.EdgeInsets.all(8),
       child: pw.Text(
-        text,
+        _convertCurrencyForPDF(text),
         style: pw.TextStyle(
           fontSize: isHeader ? 10 : 9,
           fontWeight: (isHeader || isBold) ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -371,7 +385,7 @@ class PDFService {
             ),
           ),
           pw.Text(
-            value,
+            _convertCurrencyForPDF(value),
             style: pw.TextStyle(
               fontSize: isTotal ? 12 : 10,
               fontWeight: isTotal ? pw.FontWeight.bold : pw.FontWeight.normal,
@@ -380,6 +394,12 @@ class PDFService {
         ],
       ),
     );
+  }
+
+  /// Convert currency symbol for PDF compatibility
+  static String _convertCurrencyForPDF(String value) {
+    // Replace ₹ symbol with "Rs." for better PDF compatibility with Helvetica font
+    return value.replaceAll('₹', 'Rs.');
   }
 
   /// Build specifications table
@@ -491,15 +511,29 @@ class PDFService {
         //   pw.SizedBox(height: 12),
         // ],
         pw.Text(
-          'Thank you for your business!',
+          AppConstants.companyInvoiceFooter,
           style: pw.TextStyle(
             fontSize: 10,
             fontWeight: pw.FontWeight.bold,
           ),
         ),
         pw.SizedBox(height: 8),
+        if (AppConstants.companyTaxId.isNotEmpty) ...[
+          pw.Text(
+            'Tax ID: ${AppConstants.companyTaxId}',
+            style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          ),
+          pw.SizedBox(height: 4),
+        ],
+        if (AppConstants.companyRegistrationNumber.isNotEmpty) ...[
+          pw.Text(
+            'Registration: ${AppConstants.companyRegistrationNumber}',
+            style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          ),
+          pw.SizedBox(height: 4),
+        ],
         pw.Text(
-          company.invoiceFooter,
+          '${AppConstants.companyName} | ${AppConstants.companyAddress}',
           style: pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
         ),
       ],

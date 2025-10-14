@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/utils/number_utils.dart';
+import '../../../shared/widgets/consistent_card.dart';
+import '../../../shared/widgets/progressive_disclosure.dart';
 import '../providers/reports_provider.dart';
 import 'sales_report_screen.dart';
 
@@ -22,14 +25,14 @@ class ReportsScreen extends ConsumerWidget {
         foregroundColor: AppColors.onPrimary,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildOverviewSection(stats),
-            const SizedBox(height: AppDimensions.spacing24),
+            const SizedBox(height: AppDimensions.spacing16),
             _buildQuickStats(stats),
-            const SizedBox(height: AppDimensions.spacing24),
+            const SizedBox(height: AppDimensions.spacing16),
             _buildReportCategories(context),
           ],
         ),
@@ -38,76 +41,86 @@ class ReportsScreen extends ConsumerWidget {
   }
 
   Widget _buildOverviewSection(ReportStats stats) {
-    return Card(
-      elevation: AppDimensions.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(AppDimensions.padding20),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.primary, AppColors.primaryLight],
-          ),
-          borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Total Revenue',
-              style: AppTextStyles.titleMedium.copyWith(
-                color: Colors.white.withOpacity(0.9),
-              ),
-            ),
-            const SizedBox(height: AppDimensions.spacing8),
-            Text(
-              AppNumberUtils.formatCurrency(stats.totalRevenue),
-              style: AppTextStyles.headlineLarge.copyWith(
+    return ConsistentCard(
+      padding: const EdgeInsets.all(AppDimensions.padding16),
+      backgroundColor: AppColors.primary,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                AppIcons.analytics,
+                size: AppDimensions.iconSize24,
                 color: Colors.white,
-                fontWeight: FontWeight.bold,
               ),
+              const SizedBox(width: AppDimensions.spacing8),
+              Text(
+                'Total Revenue',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: Colors.white.withOpacity(0.9),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDimensions.spacing8),
+          Text(
+            AppNumberUtils.formatCurrency(stats.totalRevenue),
+            style: AppTextStyles.headlineLarge.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
             ),
-            const SizedBox(height: AppDimensions.spacing16),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildOverviewStat(
-                    'Invoices',
-                    stats.totalInvoices.toString(),
-                  ),
+          ),
+          const SizedBox(height: AppDimensions.spacing12),
+          Row(
+            children: [
+              Expanded(
+                child: _buildOverviewStat(
+                  'Invoices',
+                  stats.totalInvoices.toString(),
+                  AppIcons.invoices,
                 ),
-                Expanded(
-                  child: _buildOverviewStat(
-                    'Paid',
-                    stats.paidInvoices.toString(),
-                  ),
+              ),
+              Expanded(
+                child: _buildOverviewStat(
+                  'Paid',
+                  stats.paidInvoices.toString(),
+                  AppIcons.paymentPaid,
                 ),
-                Expanded(
-                  child: _buildOverviewStat(
-                    'Pending',
-                    stats.pendingInvoices.toString(),
-                  ),
+              ),
+              Expanded(
+                child: _buildOverviewStat(
+                  'Pending',
+                  stats.pendingInvoices.toString(),
+                  AppIcons.paymentPending,
                 ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildOverviewStat(String label, String value) {
+  Widget _buildOverviewStat(String label, String value, IconData icon) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.bodySmall.copyWith(
-            color: Colors.white.withOpacity(0.8),
-          ),
+        Row(
+          children: [
+            Icon(
+              icon,
+              size: AppDimensions.iconSize16,
+              color: Colors.white.withOpacity(0.8),
+            ),
+            const SizedBox(width: AppDimensions.spacing4),
+            Text(
+              label,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: Colors.white.withOpacity(0.8),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppDimensions.spacing4),
         Text(
@@ -122,158 +135,146 @@ class ReportsScreen extends ConsumerWidget {
   }
 
   Widget _buildQuickStats(ReportStats stats) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Quick Stats',
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: AppDimensions.spacing16),
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                'Avg Invoice',
-                AppNumberUtils.formatCurrency(stats.averageInvoiceValue),
-                Icons.receipt_long,
-                AppColors.info,
-              ),
-            ),
-            const SizedBox(width: AppDimensions.spacing12),
-            Expanded(
-              child: _buildStatCard(
-                'Pending',
-                AppNumberUtils.formatCurrency(stats.pendingRevenue),
-                Icons.schedule,
-                AppColors.warning,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppDimensions.spacing12),
-        Row(
-          children: [
-            Expanded(
-              child: _buildStatCard(
-                'Customers',
-                '${stats.activeCustomers}/${stats.totalCustomers}',
-                Icons.people,
-                AppColors.success,
-              ),
-            ),
-            const SizedBox(width: AppDimensions.spacing12),
-            Expanded(
-              child: _buildStatCard(
-                'Products',
-                stats.totalProducts.toString(),
-                Icons.inventory,
-                AppColors.secondary,
-              ),
-            ),
-          ],
-        ),
-        if (stats.overdueInvoices > 0) ...[
-          const SizedBox(height: AppDimensions.spacing12),
-          _buildStatCard(
-            'Overdue Invoices',
-            stats.overdueInvoices.toString(),
-            Icons.warning,
-            AppColors.error,
-            isExpanded: true,
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildStatCard(
-    String label,
-    String value,
-    IconData icon,
-    Color color, {
-    bool isExpanded = false,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(AppDimensions.padding16),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radius12),
-        border: Border.all(color: color.withOpacity(0.3)),
-      ),
+    return ConsistentCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: color, size: 32),
+          Row(
+            children: [
+              Icon(
+                AppIcons.chart,
+                size: AppDimensions.iconSize20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: AppDimensions.spacing8),
+              Text(
+                'Quick Stats',
+                style: AppTextStyles.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: AppDimensions.spacing12),
-          Text(
-            label,
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: StatCard(
+                  title: 'Avg Invoice',
+                  value: AppNumberUtils.formatCurrency(stats.averageInvoiceValue),
+                  icon: AppIcons.invoices,
+                  iconColor: AppColors.info,
+                ),
+              ),
+              const SizedBox(width: AppDimensions.spacing8),
+              Expanded(
+                child: StatCard(
+                  title: 'Pending',
+                  value: AppNumberUtils.formatCurrency(stats.pendingRevenue),
+                  icon: AppIcons.paymentPending,
+                  iconColor: AppColors.warning,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppDimensions.spacing4),
-          Text(
-            value,
-            style: AppTextStyles.titleLarge.copyWith(
-              color: color,
-              fontWeight: FontWeight.bold,
-            ),
+          const SizedBox(height: AppDimensions.spacing8),
+          Row(
+            children: [
+              Expanded(
+                child: StatCard(
+                  title: 'Customers',
+                  value: '${stats.activeCustomers}/${stats.totalCustomers}',
+                  icon: AppIcons.customers,
+                  iconColor: AppColors.success,
+                ),
+              ),
+              const SizedBox(width: AppDimensions.spacing8),
+              Expanded(
+                child: StatCard(
+                  title: 'Products',
+                  value: stats.totalProducts.toString(),
+                  icon: AppIcons.products,
+                  iconColor: AppColors.secondary,
+                ),
+              ),
+            ],
           ),
+          if (stats.overdueInvoices > 0) ...[
+            const SizedBox(height: AppDimensions.spacing8),
+            StatCard(
+              title: 'Overdue Invoices',
+              value: stats.overdueInvoices.toString(),
+              icon: AppIcons.statusWarning,
+              iconColor: AppColors.error,
+            ),
+          ],
         ],
       ),
     );
   }
 
+
   Widget _buildReportCategories(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Detailed Reports',
-          style: AppTextStyles.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
+    return ConsistentCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                AppIcons.analytics,
+                size: AppDimensions.iconSize20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: AppDimensions.spacing8),
+              Text(
+                'Detailed Reports',
+                style: AppTextStyles.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
           ),
-        ),
-        const SizedBox(height: AppDimensions.spacing16),
-        _buildReportCard(
-          context,
-          'Sales Report',
-          'View sales performance and trends',
-          Icons.trending_up,
-          AppColors.success,
-          () => _navigateToSalesReport(context),
-        ),
-        const SizedBox(height: AppDimensions.spacing12),
-        _buildReportCard(
-          context,
-          'Customer Analytics',
-          'Analyze customer behavior and trends',
-          Icons.people_alt,
-          AppColors.info,
-          () => _showComingSoon(context),
-        ),
-        const SizedBox(height: AppDimensions.spacing12),
-        _buildReportCard(
-          context,
-          'Product Performance',
-          'Track product usage and revenue',
-          Icons.inventory_2,
-          AppColors.secondary,
-          () => _showComingSoon(context),
-        ),
-        const SizedBox(height: AppDimensions.spacing12),
-        _buildReportCard(
-          context,
-          'Financial Summary',
-          'Comprehensive financial overview',
-          Icons.account_balance,
-          AppColors.primary,
-          () => _showComingSoon(context),
-        ),
-      ],
+          const SizedBox(height: AppDimensions.spacing12),
+          _buildReportCard(
+            context,
+            'Sales Report',
+            'View sales performance and trends',
+            AppIcons.chart,
+            AppColors.success,
+            () => _navigateToSalesReport(context),
+          ),
+          const SizedBox(height: AppDimensions.spacing8),
+          _buildReportCard(
+            context,
+            'Customer Analytics',
+            'Analyze customer behavior and trends',
+            AppIcons.customers,
+            AppColors.info,
+            () => _showComingSoon(context),
+          ),
+          const SizedBox(height: AppDimensions.spacing8),
+          _buildReportCard(
+            context,
+            'Product Performance',
+            'Track product usage and revenue',
+            AppIcons.products,
+            AppColors.secondary,
+            () => _showComingSoon(context),
+          ),
+          const SizedBox(height: AppDimensions.spacing8),
+          _buildReportCard(
+            context,
+            'Financial Summary',
+            'Comprehensive financial overview',
+            AppIcons.business,
+            AppColors.primary,
+            () => _showComingSoon(context),
+          ),
+        ],
+      ),
     );
   }
 
@@ -285,54 +286,49 @@ class ReportsScreen extends ConsumerWidget {
     Color color,
     VoidCallback onTap,
   ) {
-    return Card(
-      elevation: AppDimensions.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.padding16),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppDimensions.padding12),
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
-                ),
-                child: Icon(icon, color: color, size: 32),
-              ),
-              const SizedBox(width: AppDimensions.spacing16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppDimensions.spacing4),
-                    Text(
-                      description,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right,
-                color: AppColors.onSurfaceVariant,
-              ),
-            ],
+    return ActionCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppDimensions.padding8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(AppDimensions.radius8),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: AppDimensions.iconSize20,
+            ),
           ),
-        ),
+          const SizedBox(width: AppDimensions.spacing10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.spacing2),
+                Text(
+                  description,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            AppIcons.right,
+            color: AppColors.grey,
+            size: AppDimensions.iconSize16,
+          ),
+        ],
       ),
     );
   }

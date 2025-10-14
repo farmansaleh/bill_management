@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/models/invoice.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/models/product.dart';
 import '../../../shared/models/invoice_item.dart';
 import '../../../shared/models/specification.dart';
+import '../../../shared/widgets/consistent_card.dart';
+import '../../../shared/widgets/progressive_disclosure.dart';
 import '../providers/invoice_provider.dart';
 import '../../customers/providers/customer_provider.dart';
 import '../../products/providers/product_provider.dart';
@@ -87,82 +90,122 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppDimensions.padding16),
+          padding: const EdgeInsets.all(AppDimensions.padding12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionTitle('Invoice Information'),
-              const SizedBox(height: AppDimensions.spacing16),
-              
-              // Only show invoice number when editing existing invoice
-              if (widget.invoice != null) ...[
-                _buildTextField(
-                  controller: _invoiceNumberController,
-                  label: 'Invoice Number',
-                  hint: 'Auto-generated',
-                  enabled: false, // Read-only for existing invoices
+              ConsistentCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionTitle('Invoice Information'),
+                    const SizedBox(height: AppDimensions.spacing12),
+                    
+                    // Only show invoice number when editing existing invoice
+                    if (widget.invoice != null) ...[
+                      _buildTextField(
+                        controller: _invoiceNumberController,
+                        label: 'Invoice Number',
+                        hint: 'Auto-generated',
+                        enabled: false, // Read-only for existing invoices
+                        icon: AppIcons.invoices,
+                      ),
+                      const SizedBox(height: AppDimensions.spacing12),
+                    ],
+                    
+                    _buildCustomerSelector(),
+
+                    const SizedBox(height: AppDimensions.spacing12),
+
+                    _buildTextField(
+                      controller: _addressController,
+                      label: 'Delivery Address',
+                      hint: 'Enter delivery address for this invoice',
+                      maxLines: 2,
+                      icon: AppIcons.address,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppDimensions.spacing16),
-              ],
-              
-              _buildCustomerSelector(),
-
-              const SizedBox(height: AppDimensions.spacing16),
-
-              _buildTextField(
-                controller: _addressController,
-                label: 'Delivery Address',
-                hint: 'Enter delivery address for this invoice',
-                maxLines: 2,
               ),
 
-              const SizedBox(height: AppDimensions.spacing24),
+              const SizedBox(height: AppDimensions.spacing12),
 
-              _buildSectionTitle('Invoice Items'),
-              const SizedBox(height: AppDimensions.spacing16),
-
-              _buildItemsList(),
-
-              const SizedBox(height: AppDimensions.spacing24),
+              ConsistentCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionTitle('Invoice Items'),
+                    const SizedBox(height: AppDimensions.spacing12),
+                    _buildItemsList(),
+                  ],
+                ),
+              ),
 
               // Totals Summary
               if (_items.isNotEmpty) ...[
-                _buildSectionTitle('Invoice Summary'),
-                const SizedBox(height: AppDimensions.spacing16),
-                _buildTotalsSummary(),
-                const SizedBox(height: AppDimensions.spacing24),
+                const SizedBox(height: AppDimensions.spacing12),
+                ConsistentCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSectionTitle('Invoice Summary'),
+                      const SizedBox(height: AppDimensions.spacing12),
+                      _buildTotalsSummary(),
+                    ],
+                  ),
+                ),
               ],
               
-              _buildSectionTitle('Notes & Specifications'),
-              const SizedBox(height: AppDimensions.spacing16),
+              const SizedBox(height: AppDimensions.spacing12),
+              
+              ConsistentCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildSectionTitle('Notes & Specifications'),
+                    const SizedBox(height: AppDimensions.spacing12),
 
-              _buildTextField(
-                controller: _notesController,
-                label: 'Notes',
-                hint: 'Enter any additional notes',
-                maxLines: 3,
-              ),
-              
-              const SizedBox(height: AppDimensions.spacing24),
-              
-              Text(
-                'Specifications',
-                style: AppTextStyles.bodyLarge.copyWith(
-                  fontWeight: FontWeight.w600,
+                    _buildTextField(
+                      controller: _notesController,
+                      label: 'Notes',
+                      hint: 'Enter any additional notes',
+                      maxLines: 3,
+                      icon: AppIcons.notes,
+                    ),
+                    
+                    const SizedBox(height: AppDimensions.spacing12),
+                    
+                    Row(
+                      children: [
+                        Icon(
+                          AppIcons.specification,
+                          size: AppDimensions.iconSize20,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: AppDimensions.spacing8),
+                        Text(
+                          'Specifications',
+                          style: AppTextStyles.bodyLarge.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppDimensions.spacing8),
+                    
+                    SpecificationInputWidget(
+                      specifications: _specifications,
+                      onSpecificationsChanged: (specs) {
+                        setState(() {
+                          _specifications = specs;
+                        });
+                      },
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: AppDimensions.spacing8),
               
-              SpecificationInputWidget(
-                specifications: _specifications,
-                onSpecificationsChanged: (specs) {
-                  setState(() {
-                    _specifications = specs;
-                  });
-                },
-              ),
-              
-              const SizedBox(height: AppDimensions.spacing32),
+              const SizedBox(height: AppDimensions.spacing20),
 
               _buildSaveButton(),
             ],
@@ -190,6 +233,7 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     int maxLines = 1,
     String? Function(String?)? validator,
     bool enabled = true,
+    IconData? icon,
   }) {
     return TextFormField(
       controller: controller,
@@ -200,6 +244,11 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
+        prefixIcon: icon != null ? Icon(
+          icon,
+          size: AppDimensions.iconSize20,
+          color: AppColors.primary,
+        ) : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radius8),
         ),
@@ -207,6 +256,8 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
           borderRadius: BorderRadius.circular(AppDimensions.radius8),
           borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
+        filled: true,
+        fillColor: AppColors.surface,
       ),
     );
   }
@@ -215,35 +266,54 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Customer *',
-          style: AppTextStyles.bodyMedium.copyWith(
-            fontWeight: FontWeight.w500,
-          ),
+        Row(
+          children: [
+            Icon(
+              AppIcons.customer,
+              size: AppDimensions.iconSize20,
+              color: AppColors.primary,
+            ),
+            const SizedBox(width: AppDimensions.spacing8),
+            Text(
+              'Customer *',
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: AppDimensions.spacing8),
         InkWell(
           onTap: _selectCustomer,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(AppDimensions.padding16),
+            padding: const EdgeInsets.all(AppDimensions.padding12),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey),
+              border: Border.all(color: AppColors.outline),
               borderRadius: BorderRadius.circular(AppDimensions.radius8),
+              color: AppColors.surface,
             ),
             child: Row(
               children: [
-                Icon(Icons.person, color: AppColors.primary),
-                const SizedBox(width: AppDimensions.spacing12),
+                Icon(
+                  AppIcons.customer,
+                  color: AppColors.primary,
+                  size: AppDimensions.iconSize20,
+                ),
+                const SizedBox(width: AppDimensions.spacing10),
                 Expanded(
                   child: Text(
                     _selectedCustomer?.name ?? 'Select a customer',
                     style: AppTextStyles.bodyMedium.copyWith(
-                      color: _selectedCustomer == null ? Colors.grey : null,
+                      color: _selectedCustomer == null ? AppColors.onSurfaceVariant : AppColors.onSurface,
                     ),
                   ),
                 ),
-                const Icon(Icons.arrow_drop_down),
+                Icon(
+                  AppIcons.right,
+                  color: AppColors.primary,
+                  size: AppDimensions.iconSize16,
+                ),
               ],
             ),
           ),
@@ -465,13 +535,25 @@ class _InvoiceFormScreenState extends ConsumerState<InvoiceFormScreen> {
     }
     
     return Container(
-      padding: const EdgeInsets.all(AppDimensions.padding16),
+      padding: const EdgeInsets.all(AppDimensions.padding12),
       decoration: BoxDecoration(
         color: AppColors.primaryContainer.withOpacity(0.1),
         borderRadius: BorderRadius.circular(AppDimensions.radius8),
         border: Border.all(color: AppColors.primary.withOpacity(0.3)),
       ),
-      child: _buildTotalRow('Total Amount', totalAmount, isTotal: true),
+      child: Row(
+        children: [
+          Icon(
+            AppIcons.total,
+            size: AppDimensions.iconSize20,
+            color: AppColors.primary,
+          ),
+          const SizedBox(width: AppDimensions.spacing8),
+          Expanded(
+            child: _buildTotalRow('Total Amount', totalAmount, isTotal: true),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1160,3 +1242,4 @@ class _AddItemRowState extends ConsumerState<_AddItemRow> {
     setState(() {});
   }
 }
+

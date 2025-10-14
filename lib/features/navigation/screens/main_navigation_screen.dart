@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../dashboard/screens/dashboard_screen.dart';
 import '../../customers/screens/customer_list_screen.dart';
 import '../../products/screens/product_list_screen.dart';
@@ -27,28 +28,28 @@ class MainNavigationScreen extends ConsumerWidget {
 
     final List<NavigationItem> navigationItems = [
       NavigationItem(
-        icon: Icons.dashboard,
-        activeIcon: Icons.dashboard,
+        icon: AppIcons.dashboard,
+        activeIcon: AppIcons.dashboardFilled,
         label: 'Dashboard',
       ),
       NavigationItem(
-        icon: Icons.people_outline,
-        activeIcon: Icons.people,
+        icon: AppIcons.customers,
+        activeIcon: AppIcons.customersFilled,
         label: 'Customers',
       ),
       NavigationItem(
-        icon: Icons.inventory_2_outlined,
-        activeIcon: Icons.inventory_2,
+        icon: AppIcons.products,
+        activeIcon: AppIcons.productsFilled,
         label: 'Products',
       ),
       NavigationItem(
-        icon: Icons.receipt_outlined,
-        activeIcon: Icons.receipt,
+        icon: AppIcons.invoices,
+        activeIcon: AppIcons.invoicesFilled,
         label: 'Invoices',
       ),
       NavigationItem(
-        icon: Icons.bar_chart_outlined,
-        activeIcon: Icons.bar_chart,
+        icon: AppIcons.reports,
+        activeIcon: AppIcons.reportsFilled,
         label: 'Reports',
       ),
     ];
@@ -72,42 +73,36 @@ class MainNavigationScreen extends ConsumerWidget {
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.padding12,
-              vertical: AppDimensions.padding8, // Reduced padding
+              horizontal: AppDimensions.padding8,
+              vertical: AppDimensions.padding6,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: navigationItems.asMap().entries.map((entry) {
                 final index = entry.key;
                 final item = entry.value;
-                final isSelected =
-                    currentIndex == index; // currentIndex is already an int
+                final isSelected = currentIndex == index;
 
                 return Expanded(
                   child: GestureDetector(
                     onTap: () {
-                      ref.read(navigationIndexProvider.notifier).state =
-                          index; // Just set the int index
+                      ref.read(navigationIndexProvider.notifier).state = index;
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        vertical: AppDimensions.padding8,
-                        horizontal: AppDimensions
-                            .padding8, // Reduced horizontal padding
+                        vertical: AppDimensions.padding6,
+                        horizontal: AppDimensions.padding6,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.primary
-                                .withOpacity(0.08) // More subtle background
+                            ? AppColors.primary.withOpacity(0.1)
                             : Colors.transparent,
-                        borderRadius:
-                            BorderRadius.circular(AppDimensions.radius8),
-                        // Add top border for active tab
+                        borderRadius: BorderRadius.circular(AppDimensions.radius8),
                         border: isSelected
                             ? Border(
                                 top: BorderSide(
                                   color: AppColors.primary,
-                                  width: 3,
+                                  width: 2,
                                 ),
                               )
                             : null,
@@ -117,24 +112,16 @@ class MainNavigationScreen extends ConsumerWidget {
                         children: [
                           Icon(
                             isSelected ? item.activeIcon : item.icon,
-                            color:
-                                isSelected ? AppColors.primary : AppColors.grey,
-                            size: 24,
+                            color: isSelected ? AppColors.primary : AppColors.grey,
+                            size: AppDimensions.iconSize20,
                           ),
-                          const SizedBox(
-                              height:
-                                  AppDimensions.spacing4), // Reduced spacing
+                          const SizedBox(height: AppDimensions.spacing2),
                           Text(
                             item.label,
                             style: TextStyle(
-                              // Smaller text style
-                              fontSize: 11, // Reduced from default labelSmall
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.grey,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500, // Bolder when selected
+                              fontSize: 10,
+                              color: isSelected ? AppColors.primary : AppColors.grey,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

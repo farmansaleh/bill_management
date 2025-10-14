@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/models/invoice.dart';
 import '../../../shared/models/customer.dart';
 import '../../../shared/services/pdf_service.dart';
@@ -151,20 +152,20 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                   ),
                 )
               : SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppDimensions.padding16),
+                  padding: const EdgeInsets.all(AppDimensions.padding12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildInvoiceInfo(invoice),
-                      const SizedBox(height: AppDimensions.spacing16),
+                      const SizedBox(height: AppDimensions.spacing12),
                       _buildCustomerInfo(invoice),
-                      const SizedBox(height: AppDimensions.spacing16),
+                      const SizedBox(height: AppDimensions.spacing12),
                       _buildItemsSection(invoice),
-                      const SizedBox(height: AppDimensions.spacing16),
+                      const SizedBox(height: AppDimensions.spacing12),
                       _buildTotalSection(invoice),
-                      const SizedBox(height: AppDimensions.spacing16),
+                      const SizedBox(height: AppDimensions.spacing12),
                       _buildNotesSection(invoice),
-                      const SizedBox(height: AppDimensions.spacing24),
+                      const SizedBox(height: AppDimensions.spacing16),
                       _buildActionButtons(context, invoice),
                     ],
                   ),
@@ -181,7 +182,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -195,6 +196,10 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             _buildInfoRow('Invoice Number', invoice.formattedInvoiceNumber),
             const SizedBox(height: AppDimensions.spacing12),
             _buildInfoRow('Issue Date', invoice.formattedIssueDate),
+            if (invoice.deliveryAddress != null && invoice.deliveryAddress!.isNotEmpty) ...[
+              const SizedBox(height: AppDimensions.spacing12),
+              _buildInfoRow('Delivery Address', invoice.deliveryAddress!),
+            ],
           ],
         ),
       ),
@@ -208,7 +213,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -286,7 +291,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -417,23 +422,23 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           children: [
-            _buildTotalRow('Subtotal', invoice.formattedSubtotal),
             if (invoice.discountAmount > 0) ...[
-              const SizedBox(height: AppDimensions.spacing8),
               _buildTotalRow('Discount', '-${invoice.formattedDiscountAmount}',
                   color: AppColors.success),
+              const SizedBox(height: AppDimensions.spacing8),
             ],
             if (invoice.taxAmount > 0) ...[
-              const SizedBox(height: AppDimensions.spacing8),
               _buildTotalRow('Tax (${invoice.taxRate.toStringAsFixed(1)}%)',
                   invoice.formattedTaxAmount),
+              const SizedBox(height: AppDimensions.spacing8),
             ],
-            const SizedBox(height: AppDimensions.spacing12),
-            const Divider(thickness: 2),
-            const SizedBox(height: AppDimensions.spacing12),
+            if (invoice.discountAmount > 0 || invoice.taxAmount > 0) ...[
+              const Divider(thickness: 2),
+              const SizedBox(height: AppDimensions.spacing8),
+            ],
             _buildTotalRow(
               'Total',
               invoice.formattedTotalAmount,
@@ -446,7 +451,11 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
   }
 
   Widget _buildNotesSection(Invoice invoice) {
-    if (invoice.notes == null || invoice.notes!.isEmpty) {
+    // Check if there are notes or specifications to display
+    final hasNotes = invoice.notes != null && invoice.notes!.isNotEmpty;
+    final hasSpecifications = invoice.specifications.isNotEmpty;
+    
+    if (!hasNotes && !hasSpecifications) {
       return const SizedBox.shrink();
     }
 
@@ -456,21 +465,94 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
         borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Notes',
-              style: AppTextStyles.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
+            if (hasNotes) ...[
+              Row(
+                children: [
+                  Icon(
+                    AppIcons.notes,
+                    size: AppDimensions.iconSize20,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: AppDimensions.spacing8),
+                  Text(
+                    'Notes',
+                    style: AppTextStyles.titleMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: AppDimensions.spacing12),
-            Text(
-              invoice.notes!,
-              style: AppTextStyles.bodyMedium,
-            ),
+              const SizedBox(height: AppDimensions.spacing8),
+              Text(
+                invoice.notes!,
+                style: AppTextStyles.bodyMedium,
+              ),
+            ],
+            
+            if (hasNotes && hasSpecifications) ...[
+              const SizedBox(height: AppDimensions.spacing12),
+              const Divider(),
+              const SizedBox(height: AppDimensions.spacing12),
+            ],
+            
+            if (hasSpecifications) ...[
+              Row(
+                children: [
+                  Icon(
+                    AppIcons.specification,
+                    size: AppDimensions.iconSize20,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: AppDimensions.spacing8),
+                  Text(
+                    'Specifications',
+                    style: AppTextStyles.titleMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppDimensions.spacing8),
+              ...invoice.specifications.map((spec) => Padding(
+                padding: const EdgeInsets.only(bottom: AppDimensions.spacing4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '• ',
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (spec.title.isNotEmpty) ...[
+                            Text(
+                              spec.title,
+                              style: AppTextStyles.bodyMedium.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: AppDimensions.spacing2),
+                          ],
+                          Text(
+                            spec.description,
+                            style: AppTextStyles.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              )).toList(),
+            ],
           ],
         ),
       ),
@@ -489,7 +571,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.onPrimary,
-              padding: const EdgeInsets.all(AppDimensions.padding16),
+              padding: const EdgeInsets.all(AppDimensions.padding12),
             ),
           ),
         ),
@@ -502,7 +584,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 icon: const Icon(Icons.print),
                 label: const Text('Print'),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.all(AppDimensions.padding16),
+                  padding: const EdgeInsets.all(AppDimensions.padding12),
                 ),
               ),
             ),
@@ -513,7 +595,7 @@ class _InvoiceDetailScreenState extends ConsumerState<InvoiceDetailScreen> {
                 icon: const Icon(Icons.share),
                 label: const Text('Share'),
                 style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.all(AppDimensions.padding16),
+                  padding: const EdgeInsets.all(AppDimensions.padding12),
                 ),
               ),
             ),

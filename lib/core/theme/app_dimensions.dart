@@ -1,40 +1,59 @@
 /// LuxView app dimensions and spacing constants
+/// Optimized for compact, professional UI with consistent spacing
 class AppDimensions {
   // Private constructor to prevent instantiation
   AppDimensions._();
 
-  // Spacing
+  // === COMPACT SPACING SYSTEM ===
+  // Reduced spacing for more content density while maintaining readability
+  
+  // Micro spacing (2-4px) - for tight elements
+  static const double spacing2 = 2.0;
   static const double spacing4 = 4.0;
+  
+  // Small spacing (6-8px) - for related elements
+  static const double spacing6 = 6.0;
   static const double spacing8 = 8.0;
+  
+  // Medium spacing (10-12px) - for grouped elements
+  static const double spacing10 = 10.0;
   static const double spacing12 = 12.0;
+  
+  // Large spacing (14-16px) - for section separation
+  static const double spacing14 = 14.0;
   static const double spacing16 = 16.0;
+  
+  // Extra large spacing (20-24px) - for major sections
   static const double spacing20 = 20.0;
   static const double spacing24 = 24.0;
+  
+  // Section spacing (28-32px) - for screen sections
+  static const double spacing28 = 28.0;
   static const double spacing32 = 32.0;
-  static const double spacing40 = 40.0;
-  static const double spacing48 = 48.0;
-  static const double spacing56 = 56.0;
-  static const double spacing64 = 64.0;
-  static const double spacing72 = 72.0;
-  static const double spacing80 = 80.0;
 
-  // Padding
+  // === COMPACT PADDING SYSTEM ===
+  static const double padding2 = 2.0;
   static const double padding4 = 4.0;
+  static const double padding6 = 6.0;
   static const double padding8 = 8.0;
+  static const double padding10 = 10.0;
   static const double padding12 = 12.0;
+  static const double padding14 = 14.0;
   static const double padding16 = 16.0;
   static const double padding20 = 20.0;
   static const double padding24 = 24.0;
-  static const double padding32 = 32.0;
 
-  // Margin
+  // === COMPACT MARGIN SYSTEM ===
+  static const double margin2 = 2.0;
   static const double margin4 = 4.0;
+  static const double margin6 = 6.0;
   static const double margin8 = 8.0;
+  static const double margin10 = 10.0;
   static const double margin12 = 12.0;
+  static const double margin14 = 14.0;
   static const double margin16 = 16.0;
   static const double margin20 = 20.0;
   static const double margin24 = 24.0;
-  static const double margin32 = 32.0;
 
   // Border Radius
   static const double radius4 = 4.0;
@@ -46,16 +65,17 @@ class AppDimensions {
   static const double radius32 = 32.0;
   static const double radiusCircular = 50.0;
 
-  // Icon Sizes
-  static const double iconSize16 = 16.0;
-  static const double iconSize20 = 20.0;
-  static const double iconSize24 = 24.0;
-  static const double iconSize28 = 28.0;
-  static const double iconSize32 = 32.0;
-  static const double iconSize40 = 40.0;
-  static const double iconSize48 = 48.0;
-  static const double iconSize56 = 56.0;
-  static const double iconSize64 = 64.0;
+  // === ICON SYSTEM ===
+  // Consistent icon sizing for different contexts
+  static const double iconSize12 = 12.0;  // Micro icons (status indicators)
+  static const double iconSize16 = 16.0;  // Small icons (buttons, labels)
+  static const double iconSize18 = 18.0;  // Compact icons (list items)
+  static const double iconSize20 = 20.0;  // Standard icons (navigation)
+  static const double iconSize24 = 24.0;  // Medium icons (cards, headers)
+  static const double iconSize28 = 28.0;  // Large icons (feature highlights)
+  static const double iconSize32 = 32.0;  // Extra large icons (empty states)
+  static const double iconSize40 = 40.0;  // Hero icons (splash, onboarding)
+  static const double iconSize48 = 48.0;  // Display icons (avatars)
 
   // Button Dimensions
   static const double buttonHeight = 48.0;
@@ -70,10 +90,20 @@ class AppDimensions {
   static const double inputBorderRadius = 8.0;
   static const double inputBorderWidth = 1.0;
 
-  // Card Dimensions
+  // === CARD SYSTEM ===
+  // Consistent card styling with proper elevation hierarchy
   static const double cardElevation = 2.0;
-  static const double cardBorderRadius = 12.0;
-  static const double cardPadding = 16.0;
+  static const double cardElevationHover = 4.0;
+  static const double cardElevationPressed = 1.0;
+  static const double cardBorderRadius = 8.0;
+  static const double cardPadding = 12.0;
+  static const double cardPaddingSmall = 8.0;
+  static const double cardPaddingLarge = 16.0;
+  
+  // Card spacing between cards
+  static const double cardSpacing = 8.0;
+  static const double cardSpacingSmall = 6.0;
+  static const double cardSpacingLarge = 12.0;
 
   // App Bar Dimensions
   static const double appBarHeight = 56.0;

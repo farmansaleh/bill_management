@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/models/invoice.dart';
+import '../../../shared/widgets/consistent_card.dart';
+import '../../../shared/widgets/progressive_disclosure.dart';
 import '../../invoices/providers/invoice_provider.dart';
 import '../../invoices/screens/invoice_form_screen.dart';
 import '../../customers/widgets/add_customer_modal.dart';
@@ -39,19 +42,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.padding16),
+        padding: const EdgeInsets.all(AppDimensions.padding12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Welcome section
             _buildWelcomeSection(context),
 
-            const SizedBox(height: AppDimensions.spacing32),
+            const SizedBox(height: AppDimensions.spacing20),
 
             // Quick Actions
             _buildQuickActions(context, ref),
 
-            const SizedBox(height: AppDimensions.spacing32),
+            const SizedBox(height: AppDimensions.spacing20),
 
             // Recent Invoices
             _buildRecentInvoices(context, ref),
@@ -88,43 +91,40 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   Widget _buildWelcomeSection(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppDimensions.padding20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryLight],
-        ),
-        borderRadius: BorderRadius.circular(AppDimensions.radius16),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return ConsistentCard(
+      padding: const EdgeInsets.all(AppDimensions.padding16),
+      backgroundColor: AppColors.primary,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Welcome to LuxView Window System',
-            style: AppTextStyles.headlineMedium.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-            ),
+          Row(
+            children: [
+              Icon(
+                AppIcons.business,
+                size: AppDimensions.iconSize24,
+                color: Colors.white,
+              ),
+              const SizedBox(width: AppDimensions.spacing8),
+              Expanded(
+                child: Text(
+                  'Welcome to LuxView Window System',
+                  style: AppTextStyles.headlineMedium.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: AppDimensions.spacing4),
+          const SizedBox(height: AppDimensions.spacing6),
           Text(
             'Aluminium fabrication billing system',
             style: AppTextStyles.bodyLarge.copyWith(
               color: Colors.white.withOpacity(0.9),
             ),
           ),
-          const SizedBox(height: AppDimensions.spacing12),
+          const SizedBox(height: AppDimensions.spacing8),
           Text(
             'Manage your business efficiently',
             style: AppTextStyles.bodyMedium.copyWith(
@@ -140,14 +140,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          'Quick Actions',
+          style: AppTextStyles.titleMedium.copyWith(
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: AppDimensions.spacing12),
         Row(
           children: [
             Expanded(
-              child: _buildSimpleActionButton(
+              child: _buildActionCard(
                 context,
                 ref,
                 'Create Invoice',
-                Icons.receipt_long,
+                AppIcons.invoiceAdd,
                 AppColors.secondary,
                 () {
                   Navigator.of(context).push(
@@ -158,13 +166,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 },
               ),
             ),
-            const SizedBox(width: AppDimensions.spacing12),
+            const SizedBox(width: AppDimensions.spacing8),
             Expanded(
-              child: _buildSimpleActionButton(
+              child: _buildActionCard(
                 context,
                 ref,
                 'Add Customer',
-                Icons.person_add,
+                AppIcons.customerAdd,
                 AppColors.accent,
                 () {
                   showDialog(
@@ -176,15 +184,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ],
         ),
-        const SizedBox(height: AppDimensions.spacing12),
+        const SizedBox(height: AppDimensions.spacing8),
         Row(
           children: [
             Expanded(
-              child: _buildSimpleActionButton(
+              child: _buildActionCard(
                 context,
                 ref,
                 'Add Product',
-                Icons.add_box,
+                AppIcons.productAdd,
                 AppColors.supporting,
                 () {
                   showDialog(
@@ -194,13 +202,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 },
               ),
             ),
-            const SizedBox(width: AppDimensions.spacing12),
+            const SizedBox(width: AppDimensions.spacing8),
             Expanded(
-              child: _buildSimpleActionButton(
+              child: _buildActionCard(
                 context,
                 ref,
                 'View Invoices',
-                Icons.list_alt,
+                AppIcons.invoices,
                 AppColors.primary,
                 () {
                   ref.read(navigationIndexProvider.notifier).state =
@@ -214,7 +222,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildSimpleActionButton(
+  Widget _buildActionCard(
     BuildContext context,
     WidgetRef ref,
     String title,
@@ -222,66 +230,40 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     Color color,
     VoidCallback onTap,
   ) {
-    return Container(
-      height: 70, // Increased from 60 to prevent text wrapping
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppDimensions.radius12),
-        border: Border.all(color: color.withOpacity(0.3)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppDimensions.radius12),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.padding12), // Reduced padding
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(AppDimensions.padding8),
-                  decoration: BoxDecoration(
-                    color: color.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(AppDimensions.radius8),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: color,
-                    size: 22, // Slightly larger icon
-                  ),
-                ),
-                const SizedBox(
-                    width: AppDimensions.spacing8), // Reduced spacing
-                Expanded(
-                  child: Text(
-                    title,
-                    style: AppTextStyles.bodyMedium.copyWith(
-                      // Changed from titleSmall to bodyMedium
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                    ),
-                    maxLines: 2, // Allow 2 lines if needed
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: AppDimensions.spacing4),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  color: AppColors.grey,
-                  size: 14, // Slightly smaller arrow
-                ),
-              ],
+    return ActionCard(
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppDimensions.padding6),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(AppDimensions.radius8),
+            ),
+            child: Icon(
+              icon,
+              color: color,
+              size: AppDimensions.iconSize20,
             ),
           ),
-        ),
+          const SizedBox(width: AppDimensions.spacing8),
+          Expanded(
+            child: Text(
+              title,
+              style: AppTextStyles.bodyMedium.copyWith(
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Icon(
+            AppIcons.right,
+            color: AppColors.grey,
+            size: AppDimensions.iconSize16,
+          ),
+        ],
       ),
     );
   }
@@ -296,18 +278,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           children: [
             Text(
               'Recent Invoices',
-              style: AppTextStyles.headlineSmall.copyWith(
+              style: AppTextStyles.titleMedium.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,
               ),
             ),
             const Spacer(),
-            TextButton(
+            TextButton.icon(
               onPressed: () {
                 ref.read(navigationIndexProvider.notifier).state =
                     NavigationIndex.invoices;
               },
-              child: Text(
+              icon: Icon(
+                AppIcons.right,
+                size: AppDimensions.iconSize16,
+                color: AppColors.primary,
+              ),
+              label: Text(
                 'View All',
                 style: AppTextStyles.bodyMedium.copyWith(
                   color: AppColors.primary,
@@ -317,71 +304,80 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ],
         ),
-        const SizedBox(height: AppDimensions.spacing16),
-        Container(
-          height: 300,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppDimensions.radius12),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.shadow,
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: invoicesAsync.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stack) => Center(
-              child: Text(
-                'Error loading invoices',
-                style:
-                    AppTextStyles.bodyMedium.copyWith(color: AppColors.error),
-              ),
-            ),
-            data: (invoices) {
-              if (invoices.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.receipt_outlined,
-                        size: 48,
-                        color: AppColors.grey,
+        const SizedBox(height: AppDimensions.spacing12),
+        ConsistentCard(
+          child: SizedBox(
+            height: 280,
+            child: invoicesAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stack) => Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      AppIcons.statusError,
+                      size: AppDimensions.iconSize32,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(height: AppDimensions.spacing8),
+                    Text(
+                      'Error loading invoices',
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.error,
                       ),
-                      const SizedBox(height: AppDimensions.spacing16),
-                      Text(
-                        'No invoices yet',
-                        style: AppTextStyles.bodyMedium.copyWith(
+                    ),
+                  ],
+                ),
+              ),
+              data: (invoices) {
+                if (invoices.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          AppIcons.invoices,
+                          size: AppDimensions.iconSize40,
                           color: AppColors.grey,
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              }
+                        const SizedBox(height: AppDimensions.spacing12),
+                        Text(
+                          'No invoices yet',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.grey,
+                          ),
+                        ),
+                        const SizedBox(height: AppDimensions.spacing8),
+                        Text(
+                          'Create your first invoice to get started',
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
 
-              // Get the latest 5 invoices
-              final recentInvoices = invoices.take(5).toList();
+                // Get the latest 5 invoices
+                final recentInvoices = invoices.take(5).toList();
 
-              return Scrollbar(
-                controller: _scrollController,
-                thumbVisibility: true,
-                trackVisibility: true,
-                child: ListView.separated(
+                return ListView.separated(
                   controller: _scrollController,
                   padding: EdgeInsets.zero,
                   itemCount: recentInvoices.length,
-                  separatorBuilder: (context, index) => _buildDivider(),
+                  separatorBuilder: (context, index) => const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: AppColors.outline,
+                  ),
                   itemBuilder: (context, index) {
                     final invoice = recentInvoices[index];
                     return _buildInvoiceItemFromModel(context, invoice);
                   },
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
         ),
       ],
@@ -390,38 +386,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   Widget _buildInvoiceItemFromModel(BuildContext context, Invoice invoice) {
     return Padding(
-      padding: const EdgeInsets.all(AppDimensions.padding16),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.padding12,
+        vertical: AppDimensions.padding8,
+      ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
               color: AppColors.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(AppDimensions.radius8),
             ),
-            child: const Icon(
-              Icons.receipt_long,
+            child: Icon(
+              AppIcons.invoices,
               color: AppColors.primary,
-              size: 20,
+              size: AppDimensions.iconSize18,
             ),
           ),
-          const SizedBox(width: AppDimensions.spacing12),
+          const SizedBox(width: AppDimensions.spacing10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   invoice.formattedInvoiceNumber,
-                  style: AppTextStyles.titleSmall.copyWith(
+                  style: AppTextStyles.bodyMedium.copyWith(
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
                   ),
                 ),
-                const SizedBox(height: AppDimensions.spacing4),
+                const SizedBox(height: AppDimensions.spacing2),
                 Text(
                   invoice.customer.name,
-                  style: AppTextStyles.bodyMedium.copyWith(
+                  style: AppTextStyles.bodySmall.copyWith(
                     color: AppColors.greyDark,
                   ),
                 ),
@@ -433,12 +432,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             children: [
               Text(
                 invoice.formattedTotalAmount,
-                style: AppTextStyles.titleSmall.copyWith(
+                style: AppTextStyles.bodyMedium.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppColors.primary,
                 ),
               ),
-              const SizedBox(height: AppDimensions.spacing4),
+              const SizedBox(height: AppDimensions.spacing2),
               Text(
                 invoice.formattedIssueDate,
                 style: AppTextStyles.bodySmall.copyWith(
@@ -452,94 +451,4 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  Widget _buildInvoiceItem(
-    BuildContext context,
-    String invoiceNumber,
-    String customerName,
-    String amount,
-    String status,
-    String time,
-    Color statusColor,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.padding16),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(AppDimensions.radius8),
-            ),
-            child: const Icon(
-              Icons.receipt_long,
-              color: AppColors.primary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: AppDimensions.spacing12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  invoiceNumber,
-                  style: AppTextStyles.titleSmall.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: AppDimensions.spacing4),
-                Text(
-                  customerName,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.greyDark,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                amount,
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.spacing4),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.padding8,
-                  vertical: AppDimensions.padding4,
-                ),
-                decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
-                ),
-                child: Text(
-                  status,
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: statusColor,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDivider() {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
-      height: 1,
-      color: AppColors.outline,
-    );
-  }
 }

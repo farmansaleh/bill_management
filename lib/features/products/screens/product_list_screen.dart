@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_dimensions.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/models/product.dart';
+import '../../../shared/widgets/consistent_card.dart';
+import '../../../shared/widgets/progressive_disclosure.dart';
 import '../providers/product_provider.dart';
 import '../widgets/add_product_modal.dart';
 import 'product_detail_screen.dart';
@@ -16,6 +19,7 @@ class ProductListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final productsAsync = ref.watch(productNotifierProvider);
     final searchQuery = ref.watch(productSearchProvider);
+    final filteredProducts = ref.watch(filteredProductsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -24,13 +28,17 @@ class ProductListScreen extends ConsumerWidget {
         foregroundColor: AppColors.onPrimary,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add),
+            icon: Icon(
+              AppIcons.productAdd,
+              size: AppDimensions.iconSize20,
+            ),
             onPressed: () {
               showDialog(
                 context: context,
                 builder: (context) => const AddProductModal(),
               );
             },
+            tooltip: 'Add Product',
           ),
         ],
       ),
@@ -38,32 +46,40 @@ class ProductListScreen extends ConsumerWidget {
         children: [
           // Search bar
           Padding(
-            padding: const EdgeInsets.all(AppDimensions.padding16),
+            padding: const EdgeInsets.all(AppDimensions.padding12),
             child: TextField(
               onChanged: (value) {
                 ref.read(productSearchProvider.notifier).state = value;
               },
               decoration: InputDecoration(
                 hintText: 'Search products...',
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: Icon(
+                  AppIcons.search,
+                  size: AppDimensions.iconSize20,
+                ),
                 suffixIcon: searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear),
+                        icon: Icon(
+                          AppIcons.cancel,
+                          size: AppDimensions.iconSize20,
+                        ),
                         onPressed: () {
                           ref.read(productSearchProvider.notifier).state = '';
                         },
                       )
                     : null,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppDimensions.radius12),
+                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
                 ),
+                filled: true,
+                fillColor: AppColors.surface,
               ),
             ),
           ),
 
           // Product list
           Expanded(
-            child: _buildProductList(context, ref, productsAsync),
+            child: _buildProductList(context, ref, productsAsync, filteredProducts),
           ),
         ],
       ),
@@ -71,7 +87,7 @@ class ProductListScreen extends ConsumerWidget {
   }
 
   Widget _buildProductList(BuildContext context, WidgetRef ref,
-      AsyncValue<List<Product>> productsAsync) {
+      AsyncValue<List<Product>> productsAsync, List<Product> filteredProducts) {
     return productsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => Center(
@@ -91,16 +107,15 @@ class ProductListScreen extends ConsumerWidget {
         ),
       ),
       data: (products) {
-        if (products.isEmpty) {
+        if (filteredProducts.isEmpty) {
           return _buildEmptyState(context);
         }
 
         return ListView.builder(
-          padding:
-              const EdgeInsets.symmetric(horizontal: AppDimensions.padding16),
-          itemCount: products.length,
+          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.padding12),
+          itemCount: filteredProducts.length,
           itemBuilder: (context, index) {
-            final product = products[index];
+            final product = filteredProducts[index];
             return _buildProductCard(context, ref, product);
           },
         );
@@ -114,18 +129,26 @@ class ProductListScreen extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
-            Icons.inventory_outlined,
-            size: 64,
+            AppIcons.products,
+            size: AppDimensions.iconSize48,
             color: AppColors.grey,
           ),
-          const SizedBox(height: AppDimensions.spacing16),
+          const SizedBox(height: AppDimensions.spacing12),
           Text(
             'No products yet',
-            style: AppTextStyles.headlineSmall.copyWith(
+            style: AppTextStyles.titleMedium.copyWith(
+              color: AppColors.grey,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.spacing8),
+          Text(
+            'Add your first product to get started',
+            style: AppTextStyles.bodyMedium.copyWith(
               color: AppColors.grey,
             ),
           ),
-          const SizedBox(height: AppDimensions.spacing24),
+          const SizedBox(height: AppDimensions.spacing20),
           ElevatedButton.icon(
             onPressed: () {
               showDialog(
@@ -133,8 +156,19 @@ class ProductListScreen extends ConsumerWidget {
                 builder: (context) => const AddProductModal(),
               );
             },
-            icon: const Icon(Icons.add),
+            icon: Icon(
+              AppIcons.productAdd,
+              size: AppDimensions.iconSize18,
+            ),
             label: const Text('Add Product'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.onPrimary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.padding16,
+                vertical: AppDimensions.padding12,
+              ),
+            ),
           ),
         ],
       ),
@@ -143,93 +177,90 @@ class ProductListScreen extends ConsumerWidget {
 
   Widget _buildProductCard(
       BuildContext context, WidgetRef ref, Product product) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppDimensions.margin12),
-      elevation: AppDimensions.cardElevation,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-      ),
-      child: InkWell(
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ProductDetailScreen(productId: product.id),
+    return ConsistentCard(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => ProductDetailScreen(productId: product.id),
+          ),
+        );
+      },
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(AppDimensions.radius8),
             ),
-          );
-        },
-        borderRadius: BorderRadius.circular(AppDimensions.cardBorderRadius),
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.padding16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(AppDimensions.radius8),
+            child: Icon(
+              AppIcons.product,
+              color: AppColors.primary,
+              size: AppDimensions.iconSize20,
+            ),
+          ),
+          const SizedBox(width: AppDimensions.spacing10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-                child: const Icon(
-                  Icons.inventory,
-                  color: AppColors.primary,
-                  size: 24,
+                const SizedBox(height: AppDimensions.spacing2),
+                Text(
+                  'Created: ${product.formattedCreatedAt}',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppDimensions.spacing12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ],
+            ),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'edit') {
+                _showEditDialog(context, product);
+              } else if (value == 'delete') {
+                _showDeleteDialog(context, ref, product);
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'edit',
+                child: Row(
                   children: [
-                    Text(
-                      product.name,
-                      style: AppTextStyles.titleMedium.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Icon(
+                      AppIcons.edit,
+                      color: AppColors.primary,
+                      size: AppDimensions.iconSize16,
                     ),
-                    const SizedBox(height: AppDimensions.spacing4),
-                    Text(
-                      'Created: ${product.formattedCreatedAt}',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
+                    const SizedBox(width: AppDimensions.spacing6),
+                    const Text('Edit'),
                   ],
                 ),
               ),
-              PopupMenuButton<String>(
-                onSelected: (value) {
-                  if (value == 'edit') {
-                    _showEditDialog(context, product);
-                  } else if (value == 'delete') {
-                    _showDeleteDialog(context, ref, product);
-                  }
-                },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'edit',
-                    child: Row(
-                      children: [
-                        Icon(Icons.edit, color: AppColors.primary),
-                        SizedBox(width: AppDimensions.spacing8),
-                        Text('Edit'),
-                      ],
+              PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      AppIcons.delete,
+                      color: AppColors.error,
+                      size: AppDimensions.iconSize16,
                     ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(Icons.delete, color: AppColors.error),
-                        SizedBox(width: AppDimensions.spacing8),
-                        Text('Delete'),
-                      ],
-                    ),
-                  ),
-                ],
+                    const SizedBox(width: AppDimensions.spacing6),
+                    const Text('Delete'),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
